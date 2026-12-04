@@ -27,11 +27,12 @@
   <!-- حاوية الإشعارات العائمة -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <!-- مدخلات خفية لرفع وضغط الصور -->
+  <!-- مدخلات خفية لرفع الصور وملفات الكتب مباشرة إلى الجسر السحابي -->
   <input type="file" id="input-logo-upload" accept="image/*" hidden>
   <input type="file" id="input-icon-upload" accept="image/*" hidden>
   <input type="file" id="input-partner-logo-upload" accept="image/*" hidden>
   <input type="file" id="input-book-cover-upload" accept="image/*" hidden>
+  <input type="file" id="input-book-file-upload" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden>
 
   <!-- ================================================================== -->
   <!-- 1. بوابة الدخول الإداري (المالك الأساسي + الحسابات الاحتياطية)     -->
@@ -100,7 +101,7 @@
         </button>
         <button type="button" class="nav-item" data-tab="branding">
           <span class="ms-icon">palette</span>
-          <span>هوية التطبيق والألوان</span>
+          <span>هوية التطبيق والجسر</span>
         </button>
         <button type="button" class="nav-item" data-tab="access">
           <span class="ms-icon">admin_panel_settings</span>
@@ -108,7 +109,7 @@
         </button>
         <button type="button" class="nav-item" data-tab="guide">
           <span class="ms-icon">integration_instructions</span>
-          <span>دليل الربط والتوجيهات</span>
+          <span>دليل الربط التلقائي</span>
         </button>
       </nav>
 
@@ -206,7 +207,7 @@
             </article>
           </div>
 
-          <!-- تنبيهات اشتراكات الشركاء (قارب على الانتهاء خلال 30 يوماً أو منتهٍ) -->
+          <!-- تنبيهات اشتراكات الشركاء وحالة الربط -->
           <div class="panel-card glass-panel">
             <div class="card-head">
               <div>
@@ -250,6 +251,8 @@
               <button type="button" class="pill-chip active" data-pfilter="all">الكل</button>
               <button type="button" class="pill-chip" data-pfilter="saad">مكتبات تابعة لـ ص</button>
               <button type="button" class="pill-chip" data-pfilter="external">شركاء خارجيون</button>
+              <button type="button" class="pill-chip" data-pfilter="connected">تم الربط</button>
+              <button type="button" class="pill-chip" data-pfilter="pending">بانتظار الربط</button>
               <button type="button" class="pill-chip" data-pfilter="disconnecting">فك ارتباط عادل</button>
             </div>
             <div class="inline-actions">
@@ -406,15 +409,15 @@
         </section>
 
         <!-- =========================================================== -->
-        <!-- التبويب 6: هوية تطبيق «ص»، الشعار، الأيقونة، والألوان       -->
+        <!-- التبويب 6: هوية تطبيق «ص»، الجسر السحابي، والألوان          -->
         <!-- =========================================================== -->
         <section id="tab-branding" class="tab-panel">
           <form id="form-branding" class="form-stack">
             <div class="panel-card glass-panel">
               <div class="card-head">
                 <div>
-                  <h3>هوية التطبيق والشعار والأيقونة</h3>
-                  <p class="field-hint">تتحدث فورا داخل تطبيق «ص» دون الحاجة لإعادة نشر الأكواد.</p>
+                  <h3>هوية التطبيق والجسر السحابي لكتب «ص»</h3>
+                  <p class="field-hint">تتحدث فوراً داخل تطبيق «ص»؛ ويُستخدم الجسر السحابي لرفع وبث كتب مكتبات ص والمناهج بأمان.</p>
                 </div>
                 <button type="submit" class="btn btn-primary btn-sm">حفظ كافة الإعدادات</button>
               </div>
@@ -428,6 +431,17 @@
                   <label for="set-default-devices">الحد الافتراضي للأجهزة لكل مشترك</label>
                   <input type="number" id="set-default-devices" class="input" min="1" max="20" value="5">
                 </div>
+              </div>
+
+              <div class="field" style="margin-top:12px;">
+                <label for="set-saad-bridge-url">رابط الجسر السحابي لمنصة «ص» (Cloudflare R2 Bridge)</label>
+                <div class="input-with-btn">
+                  <input type="url" id="set-saad-bridge-url" class="input" dir="ltr" value="https://saad-bridge.a1hmedrashad.workers.dev" placeholder="https://saad-bridge.a1hmedrashad.workers.dev">
+                  <button type="button" id="btn-test-bridge" class="btn btn-soft btn-sm">
+                    <span class="ms-icon">cloud_done</span><span>فحص الاتصال</span>
+                  </button>
+                </div>
+                <p id="bridge-health-status" class="field-hint">يُربط تلقائياً مع كل مكتبة تابعة لـ «ص» وكل منهج دراسي لرفع ملفات الكتب مباشرة من اللوحة.</p>
               </div>
 
               <div class="form-grid-2" style="margin-top:12px;">
@@ -520,45 +534,40 @@
         </section>
 
         <!-- =========================================================== -->
-        <!-- التبويب 8: دليل الربط والتوجيهات الكامل (مرجعك الدائم)       -->
+        <!-- التبويب 8: دليل الربط التلقائي والتوجيهات (مرجعك الدائم)     -->
         <!-- =========================================================== -->
         <section id="tab-guide" class="tab-panel">
           <div class="panel-card glass-panel guide-prose">
             <div class="card-head">
               <div>
-                <h3>دليل الربط مع الشركاء والمكتبات (مرجعك الدائم)</h3>
-                <p class="field-hint">كل ما تحتاجه لتتذكر طريقة الربط، وما تطلبه من أي شريك، ورسائل جاهزة للنسخ والمشاركة.</p>
+                <h3>دليل الربط التلقائي للشركاء بمفتاح API</h3>
+                <p class="field-hint">لا تحتاج لأخذ أي روابط من الشريك ولا لإضافة كتبه يدوياً — فقط سلّمه المفتاح والكود الجاهز وسيربط نفسه تلقائياً.</p>
               </div>
             </div>
 
             <div class="guide-step glass-inset">
-              <h4>1. كيف تضيف مكتبة تابعة لـ «ص» أو شريكاً خارجياً؟</h4>
+              <h4>1. آلية الربط الأوتوماتيكي (دورك في 30 ثانية فقط)</h4>
               <ol>
-                <li>من تبويب <strong>«الشركاء ومكتبات ص»</strong> اضغط <strong>«إضافة شريك جديد»</strong> (أو <strong>«إضافة مكتبة تابعة لـ ص»</strong>).</li>
-                <li>أدخل الاسم، النبذة، الشعار المربع (سيظهر دائرياً في التطبيق)، ورابط موقعهم، وحدد عدد الأجهزة المسموحة لمشتركيهم وتاريخ تجديد استضافتهم ليصلك تنبيه قبل الانتهاء بشهر.</li>
-                <li>بمجرد الحفظ يُولّد النظام تلقائياً <strong>مفتاح API خاصاً بالشريك</strong> (يبدأ بـ <code>saad_pk_</code>).</li>
-                <li>اضغط زر <strong>«نسخ دليل الربط»</strong> بجانب بطاقة الشريك وأرسله لصاحب المكتبة أو مبرمجه.</li>
+                <li>من تبويب <strong>«الشركاء ومكتبات ص»</strong> اضغط <strong>«إضافة شريك جديد»</strong>، أدخل اسمه وشعاره وحد الأجهزة وتاريخ التجديد ثم احفظ.</li>
+                <li>سيظهر الشريك مباشرة بشارة <strong>«بانتظار الربط»</strong> مع <strong>مفتاح API خاص به</strong>.</li>
+                <li>اضغط زر <strong>«نسخ حزمة الربط»</strong> في بطاقته وأرسلها له (تحتوي على معرّف الشريك + المفتاح السري + كود الربط الجاهز).</li>
+                <li>بمجرد أن يضع الشريك الكود في موقعه وينشر أول رواية، تتغيّر حالته لديك تلقائياً إلى <strong>«تم الربط»</strong> وتظهر كتبه ومشتركوه في تطبيق «ص» لحظياً دون أي تدخل منك.</li>
               </ol>
             </div>
 
             <div class="guide-step glass-inset">
-              <h4>2. ماذا تطلب من الشريك تحديداً؟</h4>
-              <ul>
-                <li><strong>شعار مربع واضح (1:1)</strong> + نبذة قصيرة + رابط متجرهم الرسمي.</li>
-                <li><strong>حد الأجهزة</strong> الذي يرغبون بمنحه لمشتركيهم (مثلاً: 2 أو 5 أو 10 أجهزة).</li>
-                <li><strong>رابط التحقق من الاشتراكات (Verify URL):</strong> رابط بسيط في موقعهم يسأله تطبيق «ص» عند دخول القارئ: <em>هل البريد الفلاني مشترك عندك؟</em> فيرد بـ JSON بسيط (مرفق في القالب أدناه).</li>
-                <li><strong>رابط الجسر السحابي (Bridge URL)</strong> أو روابط ملفات الكتب (PDF / EPUB) ليقرأها المشترك داخل «ص».</li>
-              </ul>
+              <h4>2. مكتباتك الخاصة التابعة لـ «ص» والمناهج الدراسية</h4>
+              <p>أي مكتبة تُنشئها بخيار <strong>«مكتبة تابعة لـ ص»</strong> أو أي <strong>منهج دراسي</strong> يُربط تلقائياً بجسرك السحابي (Cloudflare R2). من قسم <strong>«كتالوج الكتب»</strong> ترفع ملف <code>PDF</code> أو <code>EPUB</code> مباشرة من جهازك ليُخزّن محمياً دون أي رابط عام مكشوف.</p>
             </div>
 
             <div class="guide-step glass-inset">
-              <h4>3. كيف يعمل نظام «فك الارتباط العادل»؟</h4>
-              <p>إذا انتهى اتفاقك مع أي شريك، لا تحذفه مباشرة حتى لا تُظلم مشتركوه؛ بل غيّر حالته من إعداداته إلى <strong>«فك ارتباط تدريجي عادل»</strong>. سيقوم التطبيق فوراً بإخفاء زر الاشتراك الجديد وعرض رسالة محايدة ومحترمة، مع إبقاء القراءة متاحة للمشتركين الحاليين حتى آخر يوم في اشتراكهم، وحساب موعد الإغلاق النهائي تلقائياً.</p>
+              <h4>3. سياسة «فك الارتباط العادل»</h4>
+              <p>إذا انتهى اتفاقك مع أي شريك، غيّر حالته من إعداداته إلى <strong>«فك ارتباط تدريجي عادل»</strong>؛ فيُخفي التطبيق زر الاشتراك الجديد مع رسالة محايدة ومحترمة، ويُبقي القراءة متاحة لمشتركيه الحاليين حتى آخر يوم في اشتراكهم.</p>
             </div>
 
             <div class="guide-step glass-inset">
               <div class="card-head" style="margin-bottom:8px;">
-                <h4>4. رسالة الدعوة والمواصفات للشريك (جاهزة للإرسال عبر واتساب أو البريد)</h4>
+                <h4>4. رسالة الدعوة العامة للشركاء (جاهزة للإرسال)</h4>
                 <button type="button" id="btn-copy-invite-text" class="btn btn-primary btn-xs">
                   <span class="ms-icon">content_copy</span><span>نسخ الرسالة</span>
                 </button>
@@ -568,9 +577,9 @@
 
             <div class="guide-step glass-inset">
               <div class="card-head" style="margin-bottom:8px;">
-                <h4>5. المواصفات التقنية لمبرمج الشريك (أو الذكاء الاصطناعي لديه)</h4>
+                <h4>5. كود الربط التلقائي القياسي لمبرمج الشريك (Push API عبر المفتاح فقط)</h4>
                 <button type="button" id="btn-copy-tech-spec" class="btn btn-soft btn-xs">
-                  <span class="ms-icon">content_copy</span><span>نسخ المواصفات التقنية</span>
+                  <span class="ms-icon">content_copy</span><span>نسخ الكود القياسي</span>
                 </button>
               </div>
               <pre id="guide-tech-template" class="code-box" dir="ltr"></pre>
@@ -614,7 +623,7 @@
         <label class="setting-row glass-inset" style="padding:10px 14px;">
           <div>
             <strong>مكتبة تابعة لـ «ص» (تظهر بوسام: كتب ص · الاسم)</strong>
-            <span>فعّل هذا الخيار لمكتباتك الخاصة التابعة لمنصة «ص»</span>
+            <span>تُربط تلقائياً بجسر ص السحابي للرفع المباشر ولا تحتاج مفتاح API خارجي</span>
           </div>
           <input type="checkbox" id="p-is-saad" class="switch-input">
         </label>
@@ -644,7 +653,7 @@
             </div>
           </div>
           <div class="field">
-            <label for="p-website">رابط الموقع الرسمي</label>
+            <label for="p-website">رابط الموقع الرسمي (اختياري)</label>
             <input type="url" id="p-website" class="input" dir="ltr" placeholder="https://example.com">
           </div>
         </div>
@@ -675,23 +684,13 @@
           <input type="text" id="p-status-msg" class="input" placeholder="تُترك فارغة لاستخدام الصيغة المحترمة التلقائية">
         </div>
 
-        <div class="form-grid-2">
-          <div class="field">
-            <label for="p-verify-url">رابط التحقق من الاشتراك (Verify URL — اختياري)</label>
-            <input type="url" id="p-verify-url" class="input" dir="ltr" placeholder="https://partner-worker.../verify">
-          </div>
-          <div class="field">
-            <label for="p-bridge-url">رابط الجسر السحابي للملفات (Bridge URL — اختياري)</label>
-            <input type="url" id="p-bridge-url" class="input" dir="ltr" placeholder="https://partner-worker...">
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="p-api-key">مفتاح الربط الخاص بالشريك (API Key)</label>
+        <div id="p-api-section" class="field">
+          <label for="p-api-key">مفتاح الربط التلقائي للشريك (API Key)</label>
           <div class="input-with-btn">
             <input type="text" id="p-api-key" class="input" dir="ltr" readonly>
             <button type="button" id="btn-regen-api-key" class="btn btn-ghost btn-sm">توليد جديد</button>
           </div>
+          <p class="field-hint">سلّم هذا المفتاح مع «حزمة الربط» للشريك؛ سيتحول مؤشره تلقائياً إلى «تم الربط» فور اتصاله.</p>
         </div>
 
         <div class="modal-footer">
@@ -701,7 +700,7 @@
       </form>
     </div>
 
-    <!-- نافذة إضافة / تعديل كتاب -->
+    <!-- نافذة إضافة / تعديل كتاب (مع الرفع المباشر إلى خزنة ص R2) -->
     <div id="modal-book" class="modal-dialog modal-lg hidden" role="dialog" aria-modal="true">
       <div class="modal-header">
         <h3 id="modal-book-title">إضافة كتاب</h3>
@@ -739,14 +738,28 @@
           </div>
         </div>
 
-        <div class="form-grid-2">
-          <div class="field">
-            <label for="b-file-url">رابط ملف الكتاب المباشر (أو اتركه للجسر)</label>
-            <input type="url" id="b-file-url" class="input" dir="ltr" placeholder="https://...">
+        <!-- صندوق الرفع المباشر إلى مخزن R2 عبر الجسر السحابي -->
+        <div class="glass-inset" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <strong style="font-size:0.85rem;">رفع ملف الكتاب مباشرة إلى خزنة «ص» المحمية (R2)</strong>
+              <p id="b-upload-status" class="field-hint">اختر ملف PDF أو EPUB ليُرفع محمياً دون رابط عام ويُربط تلقائياً بالكتاب.</p>
+            </div>
+            <button type="button" id="btn-upload-book-file" class="btn btn-primary btn-sm">
+              <span class="ms-icon">cloud_upload</span>
+              <span>رفع ملف (PDF / EPUB)</span>
+            </button>
           </div>
-          <div class="field">
-            <label for="b-external-id">معرّف الكتاب لدى الجسر السحابي (اختياري)</label>
-            <input type="text" id="b-external-id" class="input" dir="ltr" placeholder="book_001">
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="b-external-id">معرّف الملف المحمي في الخزنة (يُعبّأ تلقائياً بعد الرفع)</label>
+              <input type="text" id="b-external-id" class="input" dir="ltr" placeholder="saad/book_xxx.pdf">
+            </div>
+            <div class="field">
+              <label for="b-file-url">أو رابط مباشر خارجي (للإصدارات المجانية فقط)</label>
+              <input type="url" id="b-file-url" class="input" dir="ltr" placeholder="اتركه فارغاً عند الرفع للخزنة المحمية">
+            </div>
           </div>
         </div>
 
