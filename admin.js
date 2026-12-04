@@ -1,9 +1,9 @@
 /* ==========================================================================
-   لوحة تحكم منصة «ص» (saad-admin) — المحرك البرمجي (الجزء 1 من 2)
+   لوحة تحكم منصة «ص» (saad-admin) — المحرك البرمجي المحدّث (الجزء 1 من 2)
    - مشروع Firebase: saad-app01
-   - المالك الأساسي المثبت برمجياً: rawialshamal@gmail.com + حسابات احتياطية
-   - إدارة الشركاء، مكتبات تابعة لـ «ص»، المناهج الدراسية المعزولة، مفاتيح API
-   - تنبيهات تجديد استضافة الشركاء (< 30 يوماً) + حساب موعد فك الارتباط العادل
+   - المالك الأساسي المثبّت برمجياً: rawialshamal@gmail.com + حسابات احتياطية
+   - ربط الجسر السحابي (Cloudflare R2) للرفع المباشر والحذف الآمن لكتب ص والمناهج
+   - أتمتة ربط الشركاء بمفتاح API فقط + مؤشر حالة الربط (بانتظار الربط / تم الربط)
    ========================================================================== */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
@@ -45,6 +45,7 @@ const FIREBASE_CONFIG = {
 };
 
 const PRIMARY_FOUNDER = "rawialshamal@gmail.com";
+const DEFAULT_SAAD_BRIDGE_URL = "https://saad-bridge.a1hmedrashad.workers.dev";
 
 const DEFAULT_THEME = {
   brand: "#1e3a5f",
@@ -62,13 +63,13 @@ const DEFAULT_THEME = {
 
 const TAB_META = {
   overview:      { title: "نظرة عامة والتنبيهات", sub: "متابعة حالة المنصة، تنبيهات الشركاء، وفك الارتباط العادل" },
-  partners:      { title: "الشركاء ومكتبات «ص»", sub: "إدارة دور النشر والمكتبات الرقمية ومكتبات ص ومفاتيح API" },
+  partners:      { title: "الشركاء ومكتبات «ص»", sub: "إدارة دور النشر والمكتبات الرقمية ومكتبات ص وحالة ربط API" },
   curricula:     { title: "المناهج الدراسية", sub: "إدارة المناهج الدراسية المعزولة عن البحث العام" },
-  books:         { title: "كتالوج الكتب", sub: "إضافة وتعديل الكتب الرقمية وربطها بالشركاء والمناهج" },
+  books:         { title: "كتالوج الكتب", sub: "رفع كتب مكتبات ص والمناهج مباشرة إلى الخزنة السحابية ومراقبة كتب الشركاء" },
   subscriptions: { title: "الاشتراكات وأكواد الهدايا", sub: "منح الاشتراكات اليدوية وإصدار أكواد التجربة والمسابقات" },
-  branding:      { title: "هوية التطبيق والألوان", sub: "تخصيص الشعار والأيقونة والزجاجية وروابط منصات ص" },
+  branding:      { title: "هوية التطبيق والجسر", sub: "تخصيص الشعار والأيقونة والألوان وربط الجسر السحابي (Cloudflare R2)" },
   access:        { title: "حسابات الإدارة الاحتياطية", sub: "حماية الوصول للوحة التحكم عبر بريدات Google إضافية" },
-  guide:         { title: "دليل الربط والتوجيهات", sub: "مرجعك الدائم لإضافة الشركاء ورسائل الدعوة والمواصفات التقنية" }
+  guide:         { title: "دليل الربط التلقائي", sub: "مرجعك الدائم لإضافة الشركاء وحزمة الربط الذاتي بمفتاح API" }
 };
 
 const PARTNER_STATUS_LABELS = {
@@ -102,7 +103,7 @@ const state = {
 };
 
 /* ==========================================================================
-   3. أدوات مساعدة عامة + ضغط الصور + النسخ
+   3. أدوات مساعدة عامة + الجسر السحابي + ضغط الصور + النسخ
    ========================================================================== */
 
 const $ = (id) => document.getElementById(id);
@@ -119,6 +120,11 @@ function escapeHtml(val) {
 
 function normalizeEmail(email) {
   return String(email || "").trim().toLowerCase();
+}
+
+function getSaadBridgeUrl() {
+  const raw = String(state.appSettings?.saadBridgeUrl || DEFAULT_SAAD_BRIDGE_URL).trim();
+  return (raw || DEFAULT_SAAD_BRIDGE_URL).replace(/\/+$/, "");
 }
 
 function toMs(val) {
@@ -139,6 +145,28 @@ function formatDateAr(val) {
   } catch {
     return new Date(ms).toISOString().split("T")[0];
   }
+}
+
+function formatDateTimeAr(val) {
+  const ms = toMs(val);
+  if (!ms) return "لم تتم المزامنة بعد";
+  try {
+    return new Intl.DateTimeFormat("ar-SA", {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    }).format(new Date(ms));
+  } catch {
+    return new Date(ms).toLocaleString("ar-SA");
+  }
+}
+
+function formatBytes(bytes) {
+  const n = Number(bytes) || 0;
+  if (n < 1024) return `${n} B`;
+  if (n < 1048576) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / 1048576).toFixed(2)} MB`;
 }
 
 function toDateInputVal(val) {
@@ -345,7 +373,7 @@ async function verifyAdminAccess(user) {
         updatedAt: serverTimestamp()
       }, { merge: true });
     }
-  } catch (err) {
+  } catch {
     if (!isFounder) allowed = false;
   }
 
@@ -441,7 +469,6 @@ function getPartnerById(id) {
   return state.partners.find((p) => p.id === id) || null;
 }
 
-// حساب آخر تاريخ اشتراك نشط لمشتركي الشريك (لضمان فك ارتباط عادل يحمي كل المشتركين)
 function getFairDisconnectEndDate(partnerId) {
   const now = Date.now();
   let latestMs = 0;
@@ -478,7 +505,6 @@ function renderOverview() {
   if ($("quick-toggle-curricula")) $("quick-toggle-curricula").checked = state.appSettings.curriculaEnabled !== false;
   if ($("quick-toggle-unified")) $("quick-toggle-unified").checked = state.appSettings.unifiedEnabled !== false;
 
-  // بناء قائمة تنبيهات الشركاء (< 30 يوماً للتجديد أو في وضع فك الارتباط العادل)
   const alerts = [];
   state.partners.forEach((p) => {
     if (p.status === "disconnecting") {
@@ -542,27 +568,121 @@ function renderOverview() {
 }
 
 /* ==========================================================================
-   8. عرض بطاقات الشركاء و«مكتبات تابعة لـ ص» والمناهج الدراسية
+   8. حزمة الربط التلقائي للشركاء (API Key فقط) وعرض بطاقات الشركاء
    ========================================================================== */
+
+function buildPartnerPushSnippet(partnerId = "PARTNER_ID", apiKey = "YOUR_SAAD_API_KEY") {
+  return [
+    `// ===== كود الربط التلقائي مع منصة «ص» (Firebase Firestore REST Commit) =====`,
+    `const SAAD_PROJECT = "${FIREBASE_CONFIG.projectId}";`,
+    `const SAAD_API_KEY = "${FIREBASE_CONFIG.apiKey}";`,
+    `const PARTNER_ID   = "${partnerId}";`,
+    `const PARTNER_KEY  = "${apiKey}";`,
+    ``,
+    `const COMMIT_URL = \`https://firestore.googleapis.com/v1/projects/\${SAAD_PROJECT}/databases/(default)/documents:commit?key=\${SAAD_API_KEY}\`;`,
+    `const DOC_BASE   = \`projects/\${SAAD_PROJECT}/databases/(default)/documents\`;`,
+    ``,
+    `// 1) نشر أو تحديث رواية لحظياً في تطبيق «ص» + تفعيل حالة «تم الربط» تلقائياً`,
+    `async function pushBookToSaad(book) {`,
+    `  const bookDocId = \`\${PARTNER_ID}_\${book.id}\`;`,
+    `  const body = {`,
+    `    writes: [`,
+    `      {`,
+    `        update: {`,
+    `          name: \`\${DOC_BASE}/partnerAuth/\${PARTNER_ID}\`,`,
+    `          fields: { key: { stringValue: PARTNER_KEY } }`,
+    `        },`,
+    `        updateTransforms: [{ fieldPath: "ts", setToServerValue: "REQUEST_TIME" }]`,
+    `      },`,
+    `      {`,
+    `        update: {`,
+    `          name: \`\${DOC_BASE}/partners/\${PARTNER_ID}\`,`,
+    `          fields: {`,
+    `            connectionStatus: { stringValue: "connected" },`,
+    `            ...(book.bridgeUrl ? { bridgeUrl: { stringValue: book.bridgeUrl } } : {}),`,
+    `            ...(book.verifyUrl ? { verifyUrl: { stringValue: book.verifyUrl } } : {})`,
+    `          }`,
+    `        },`,
+    `        updateMask: {`,
+    `          fieldPaths: ["connectionStatus", "lastSyncedAt", "updatedAt", ...(book.bridgeUrl ? ["bridgeUrl"] : []), ...(book.verifyUrl ? ["verifyUrl"] : [])]`,
+    `        },`,
+    `        updateTransforms: [`,
+    `          { fieldPath: "lastSyncedAt", setToServerValue: "REQUEST_TIME" },`,
+    `          { fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" }`,
+    `        ]`,
+    `      },`,
+    `      {`,
+    `        update: {`,
+    `          name: \`\${DOC_BASE}/books/\${bookDocId}\`,`,
+    `          fields: {`,
+    `            partnerId:    { stringValue: PARTNER_ID },`,
+    `            title:        { stringValue: String(book.title || "") },`,
+    `            authorName:   { stringValue: String(book.authorName || "") },`,
+    `            category:     { stringValue: String(book.category || "") },`,
+    `            format:       { stringValue: book.format === "epub" ? "epub" : "pdf" },`,
+    `            coverUrl:     { stringValue: String(book.coverUrl || "") },`,
+    `            summary:      { stringValue: String(book.summary || "") },`,
+    `            fileUrl:      { stringValue: String(book.fileUrl || "") },`,
+    `            externalId:   { stringValue: String(book.externalId || book.id) },`,
+    `            freeRead:     { booleanValue: Boolean(book.freeRead) },`,
+    `            kidsFriendly: { booleanValue: Boolean(book.kidsFriendly) },`,
+    `            published:    { booleanValue: book.published !== false },`,
+    `            trashed:      { booleanValue: false }`,
+    `          }`,
+    `        },`,
+    `        updateTransforms: [{ fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" }]`,
+    `      }`,
+    `    ]`,
+    `  };`,
+    `  const res = await fetch(COMMIT_URL, {`,
+    `    method: "POST",`,
+    `    headers: { "Content-Type": "application/json" },`,
+    `    body: JSON.stringify(body)`,
+    `  });`,
+    `  if (!res.ok) throw new Error(await res.text());`,
+    `  return res.json();`,
+    `}`,
+    ``,
+    `// 2) حذف رواية من تطبيق «ص» لحظياً عند حذفها من موقع الشريك`,
+    `async function deleteBookFromSaad(localBookId) {`,
+    `  const body = {`,
+    `    writes: [`,
+    `      {`,
+    `        update: {`,
+    `          name: \`\${DOC_BASE}/partnerAuth/\${PARTNER_ID}\`,`,
+    `          fields: { key: { stringValue: PARTNER_KEY } }`,
+    `        },`,
+    `        updateTransforms: [{ fieldPath: "ts", setToServerValue: "REQUEST_TIME" }]`,
+    `      },`,
+    `      { delete: \`\${DOC_BASE}/books/\${PARTNER_ID}_\${localBookId}\` }`,
+    `    ]`,
+    `  };`,
+    `  const res = await fetch(COMMIT_URL, {`,
+    `    method: "POST",`,
+    `    headers: { "Content-Type": "application/json" },`,
+    `    body: JSON.stringify(body)`,
+    `  });`,
+    `  if (!res.ok) throw new Error(await res.text());`,
+    `  return res.json();`,
+    `}`
+  ].join("\n");
+}
 
 function buildPartnerOnboardingMessage(partner) {
   const appName = state.appSettings.appName || "ص";
   const maxDev = partner.maxDevices || state.appSettings.defaultMaxDevices || 5;
   return [
     `مرحباً بكم شركاءنا في «${partner.name}» ✨`,
-    `تم اعتماد حسابكم رسمياً للربط مع تطبيق القراءة الرقمية «${appName}».`,
+    `تم تفعيل حسابكم للربط التلقائي مع تطبيق القراءة الرقمية «${appName}».`,
+    `الربط أوتوماتيكي بالكامل بمفتاح API الخاص بكم؛ بمجرد نشر أي رواية في موقعكم تظهر فوراً في تطبيق «${appName}» دون أي تدخل يدوي.`,
     ``,
-    `📌 بيانات الربط الخاصة بكم:`,
+    `📌 بيانات الربط السرية الخاصة بكم:`,
     `• معرّف الشريك (Partner ID): ${partner.id}`,
-    `• مفتاح الربط السري (API Key): ${partner.apiKey || "(يُحدّث من لوحة ص)"}`,
+    `• مفتاح الربط السري (API Key): ${partner.apiKey || "(أعد توليده من لوحة ص)"}`,
     `• الحد المعتمد للأجهزة لكل مشترك: ${maxDev} أجهزة`,
     ``,
-    `📋 المطلوب من فريقكم التقني (أو الذكاء الاصطناعي لديكم):`,
-    `1) إرسال رابط التحقق من الاشتراكات (Verify URL) يقبل ?email=... ويعيد JSON بصيغة:`,
-    `   { "active": true, "expiresAt": "2027-01-01T00:00:00Z", "ownedBookIds": [] }`,
-    `2) إرسال رابط الجسر السحابي للملفات (Bridge URL) أو روابط كتبكم الرقمية (PDF / EPUB).`,
-    ``,
-    `بمجرد استلام الرابطين يتم التفعيل الفوري وظهور إصداراتكم في تطبيق «${appName}».`
+    `📋 كود الربط الجاهز لمبرمج موقعكم (أو الذكاء الاصطناعي لديكم):`,
+    buildPartnerPushSnippet(partner.id, partner.apiKey || "YOUR_SAAD_API_KEY")
   ].join("\n");
 }
 
@@ -574,6 +694,8 @@ function buildPartnerCardHtml(p) {
     ? `${formatDateAr(p.hostingExpiresAt)}${rem !== null && rem <= 30 ? ` (${rem <= 0 ? "منتهٍ" : `باقي ${rem} يوم`})` : ""}`
     : "غير محدد";
 
+  const isInternal = Boolean(p.isSaadOwned || p.type === "curriculum");
+  const isConnected = p.connectionStatus === "connected";
   const fairInfo = p.status === "disconnecting" ? getFairDisconnectEndDate(p.id) : null;
 
   return `
@@ -586,8 +708,10 @@ function buildPartnerCardHtml(p) {
           <h4 class="safe-text">${escapeHtml(p.name)}</h4>
           <div class="inline-actions" style="gap:5px;">
             <span class="pill-tag ${st.cls}">${st.text}</span>
-            ${p.isSaadOwned ? `<span class="pill-tag pill-accent">كتب ص</span>` : ""}
-            ${p.type === "curriculum" ? `<span class="pill-tag pill-info">${escapeHtml(p.country || "منهج دراسي")}</span>` : ""}
+            ${isInternal
+              ? `<span class="pill-tag pill-accent">${p.type === "curriculum" ? escapeHtml(p.country || "منهج دراسي") : "كتب ص · جسر R2"}</span>`
+              : `<span class="pill-tag ${isConnected ? "pill-ok" : "pill-warn"}">${isConnected ? "تم الربط ✓" : "بانتظار الربط"}</span>`
+            }
           </div>
         </div>
       </div>
@@ -597,7 +721,7 @@ function buildPartnerCardHtml(p) {
       <div class="partner-meta-grid">
         <div><span>عدد الكتب</span><strong>${booksCount} كتاب</strong></div>
         <div><span>حد الأجهزة</span><strong>${Number(p.maxDevices) || 5} أجهزة</strong></div>
-        <div><span>المتابعون</span><strong>${Number(p.followersCount) || 0}</strong></div>
+        <div><span>${isInternal ? "المتابعون" : "آخر مزامنة"}</span><strong>${isInternal ? (Number(p.followersCount) || 0) : escapeHtml(formatDateTimeAr(p.lastSyncedAt))}</strong></div>
         <div><span>تجديد الاستضافة</span><strong>${escapeHtml(expText)}</strong></div>
       </div>
 
@@ -610,15 +734,21 @@ function buildPartnerCardHtml(p) {
           </div>
         </div>` : ""}
 
-      <div class="partner-key-box">
-        <code dir="ltr" title="${escapeHtml(p.apiKey || "")}">${escapeHtml(p.apiKey || "بدون مفتاح")}</code>
-        <button type="button" class="btn btn-ghost btn-xs" data-copy-partner-key="${escapeHtml(p.id)}">نسخ المفتاح</button>
-      </div>
+      ${!isInternal ? `
+        <div class="partner-key-box">
+          <code dir="ltr" title="${escapeHtml(p.apiKey || "")}">${escapeHtml(p.apiKey || "بدون مفتاح")}</code>
+          <button type="button" class="btn btn-ghost btn-xs" data-copy-partner-key="${escapeHtml(p.id)}">نسخ المفتاح</button>
+        </div>` : ""}
 
       <div class="partner-card-actions">
-        <button type="button" class="btn btn-soft btn-xs" data-copy-partner-guide="${escapeHtml(p.id)}">
-          <span class="ms-icon">share</span><span>نسخ دليل الربط</span>
-        </button>
+        ${!isInternal
+          ? `<button type="button" class="btn btn-soft btn-xs" data-copy-partner-guide="${escapeHtml(p.id)}">
+               <span class="ms-icon">share</span><span>نسخ حزمة الربط</span>
+             </button>`
+          : `<button type="button" class="btn btn-soft btn-xs" data-quick-add-book-for="${escapeHtml(p.id)}">
+               <span class="ms-icon">cloud_upload</span><span>رفع كتاب هنا</span>
+             </button>`
+        }
         <button type="button" class="btn btn-ghost btn-xs" data-edit-partner="${escapeHtml(p.id)}">
           <span class="ms-icon">edit</span><span>تعديل</span>
         </button>
@@ -636,6 +766,8 @@ function renderPartners() {
   let list = state.partners.filter((p) => p.type !== "curriculum");
   if (state.partnerFilter === "saad") list = list.filter((p) => p.isSaadOwned === true);
   else if (state.partnerFilter === "external") list = list.filter((p) => !p.isSaadOwned);
+  else if (state.partnerFilter === "connected") list = list.filter((p) => !p.isSaadOwned && p.connectionStatus === "connected");
+  else if (state.partnerFilter === "pending") list = list.filter((p) => !p.isSaadOwned && p.connectionStatus !== "connected");
   else if (state.partnerFilter === "disconnecting") list = list.filter((p) => p.status === "disconnecting");
 
   listEl.innerHTML = list.length
@@ -654,16 +786,20 @@ function renderCurricula() {
 
 /* ==================== نهاية الجزء 1 من 2 (الصق الجزء 2 أسفل هذا السطر مباشرة) ==================== */
 /* ==========================================================================
-   لوحة تحكم منصة «ص» (saad-admin) — المحرك البرمجي (الجزء 2 من 2)
+   لوحة تحكم منصة «ص» (saad-admin) — المحرك البرمجي المحدّث (الجزء 2 من 2)
    ========================================================================== */
 
 /* ==========================================================================
    9. إدارة الشركاء والمكتبات والمناهج (فتح النافذة والحفظ والحذف)
    ========================================================================== */
 
-function togglePartnerCurriculumFields() {
-  const isCurr = $("p-type")?.value === "curriculum";
+function togglePartnerModalFields() {
+  const type = $("p-type")?.value || "publisher";
+  const isCurr = type === "curriculum";
+  const isInternal = isCurr || Boolean($("p-is-saad")?.checked);
+
   $("p-curriculum-fields")?.classList.toggle("hidden", !isCurr);
+  $("p-api-section")?.classList.toggle("hidden", isInternal);
 }
 
 function openPartnerModal(partnerId = null, defaults = {}) {
@@ -687,11 +823,9 @@ function openPartnerModal(partnerId = null, defaults = {}) {
   $("p-hosting-exp").value = toDateInputVal(p?.hostingExpiresAt);
   $("p-status").value = p?.status || "active";
   $("p-status-msg").value = p?.statusMessage || "";
-  $("p-verify-url").value = p?.verifyUrl || "";
-  $("p-bridge-url").value = p?.bridgeUrl || "";
   $("p-api-key").value = p?.apiKey || generateApiKey();
 
-  togglePartnerCurriculumFields();
+  togglePartnerModalFields();
   openModal("modal-partner");
 }
 
@@ -702,6 +836,8 @@ async function savePartnerForm(e) {
   if (!name) return;
 
   const type = $("p-type").value;
+  const isSaadOwned = $("p-is-saad").checked || type === "curriculum";
+  const isInternal = isSaadOwned || type === "curriculum";
   const expStr = $("p-hosting-exp").value.trim();
   const hostingExpiresAt = expStr ? Timestamp.fromDate(new Date(`${expStr}T23:59:59`)) : null;
   const apiKey = $("p-api-key").value.trim() || generateApiKey();
@@ -709,7 +845,7 @@ async function savePartnerForm(e) {
   const publicData = {
     name,
     type,
-    isSaadOwned: $("p-is-saad").checked,
+    isSaadOwned,
     country: type === "curriculum" ? $("p-country").value.trim() : "",
     stage: type === "curriculum" ? $("p-stage").value.trim() : "",
     bio: $("p-bio").value.trim(),
@@ -719,11 +855,18 @@ async function savePartnerForm(e) {
     hostingExpiresAt,
     status: $("p-status").value || "active",
     statusMessage: $("p-status-msg").value.trim(),
-    verifyUrl: $("p-verify-url").value.trim(),
-    bridgeUrl: $("p-bridge-url").value.trim(),
     trashed: false,
     updatedAt: serverTimestamp()
   };
+
+  if (isInternal) {
+    publicData.bridgeUrl = getSaadBridgeUrl();
+    publicData.connectionStatus = "connected";
+  } else if (!id) {
+    publicData.connectionStatus = "pending";
+    publicData.bridgeUrl = "";
+    publicData.verifyUrl = "";
+  }
 
   try {
     let targetId = id;
@@ -738,23 +881,128 @@ async function savePartnerForm(e) {
       targetId = ref.id;
     }
 
-    // حفظ مفتاح API السري داخل المستند المحمي حصراً للإدارة
-    await setDoc(doc(db, "partners", targetId, "private", "config"), {
-      apiKey,
-      updatedAt: serverTimestamp()
-    }, { merge: true });
+    if (!isInternal) {
+      await setDoc(doc(db, "partners", targetId, "private", "config"), {
+        apiKey,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
 
     closeAllModals();
     await loadAllAdminData();
-    showToast("تم حفظ بيانات الشريك", `تم ${id ? "تحديث" : "إضافة"} «${name}» وإصدار مفتاح API.`, "success");
+    showToast(
+      "تم حفظ البيانات",
+      isInternal
+        ? `تم ربط «${name}» تلقائياً بجسر ص السحابي.`
+        : `تم ${id ? "تحديث" : "إضافة"} «${name}» وإصدار مفتاح API الخاص به.`,
+      "success"
+    );
   } catch (err) {
     showToast("تعذّر الحفظ", err.message, "error");
   }
 }
 
 /* ==========================================================================
-   10. إدارة كتالوج الكتب
+   10. إدارة كتالوج الكتب + الرفع المباشر والحذف الآمن عبر جسر Cloudflare R2
    ========================================================================== */
+
+async function testBridgeConnection() {
+  const inputUrl = ($("set-saad-bridge-url")?.value || "").trim().replace(/\/+$/, "") || DEFAULT_SAAD_BRIDGE_URL;
+  const statusEl = $("bridge-health-status");
+  const btn = $("btn-test-bridge");
+
+  if (btn) btn.disabled = true;
+  if (statusEl) statusEl.textContent = "جاري فحص الاتصال بالجسر السحابي...";
+
+  try {
+    const res = await fetch(`${inputUrl}/health`, { method: "GET" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || `استجابة غير متوقعة (رمز ${res.status})`);
+    }
+
+    if (data.r2Bound) {
+      if (statusEl) statusEl.textContent = "متصل بنجاح ✓ — الجسر السحابي وحاوية التخزين R2 (SAAD_BUCKET) يعملان.";
+      showToast("الجسر السحابي جاهز", "حاوية R2 مربوطة وتستقبل الرفع المباشر.", "success");
+    } else {
+      if (statusEl) statusEl.textContent = "الجسر يستجيب لكن المتغير SAAD_BUCKET غير مربوط بحاوية R2 بعد في إعدادات Cloudflare.";
+      showToast("تنبيه في الربط", "اربط المتغير SAAD_BUCKET بحاوية saad-vault في إعدادات Cloudflare.", "warning", 4800);
+    }
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `تعذّر الوصول إلى الجسر: ${err.message}`;
+    showToast("فشل فحص الجسر", err.message, "error", 4500);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function uploadBookFileToBridge(file) {
+  if (!file || !state.user) return;
+
+  const lower = String(file.name || "").toLowerCase();
+  const isEpub = lower.endsWith(".epub") || file.type.includes("epub");
+  const isPdf = lower.endsWith(".pdf") || file.type.includes("pdf");
+  if (!isEpub && !isPdf) {
+    return showToast("صيغة غير مدعومة", "يُسمح فقط برفع ملفات PDF أو EPUB.", "warning");
+  }
+
+  const partnerId = $("b-partner")?.value || "saad";
+  const bridgeUrl = getSaadBridgeUrl();
+  const btn = $("btn-upload-book-file");
+  const statusEl = $("b-upload-status");
+
+  if (btn) btn.disabled = true;
+  if (statusEl) statusEl.textContent = `جاري رفع «${file.name}» (${formatBytes(file.size)}) إلى خزنة ص المحمية...`;
+
+  try {
+    const token = await state.user.getIdToken();
+    const form = new FormData();
+    form.append("file", file);
+    form.append("partnerId", partnerId);
+
+    const res = await fetch(`${bridgeUrl}/upload?partnerId=${encodeURIComponent(partnerId)}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: form
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok || !data.key) {
+      throw new Error(data.error || `فشل الرفع (رمز ${res.status})`);
+    }
+
+    $("b-external-id").value = data.key;
+    $("b-file-url").value = "";
+    $("b-format").value = data.format || (isEpub ? "epub" : "pdf");
+
+    if (!$("b-title").value.trim()) {
+      $("b-title").value = file.name.replace(/\.(pdf|epub)$/i, "").replace(/[_-]+/g, " ").trim();
+    }
+
+    if (statusEl) {
+      statusEl.textContent = `تم الرفع بنجاح ✓ (${formatBytes(data.size || file.size)}) — محفوظ في الخزنة باسم: ${data.key}`;
+    }
+    showToast("تم رفع الكتاب بنجاح", "أصبح الملف محفوظاً في خزنة ص دون أي رابط عام مكشوف.", "success");
+  } catch (err) {
+    if (statusEl) statusEl.textContent = `تعذّر الرفع: ${err.message}`;
+    showToast("فشل رفع الملف", err.message, "error", 4800);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function deleteBookFileFromBridge(r2Key) {
+  if (!r2Key || !state.user) return;
+  try {
+    const token = await state.user.getIdToken();
+    await fetch(`${getSaadBridgeUrl()}/delete?key=${encodeURIComponent(r2Key)}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` }
+    });
+  } catch {
+    // لا نمنع حذف سجل الكتاب إن تعذّر حذف الملف السحابي مؤقتاً
+  }
+}
 
 function populatePartnerSelects() {
   const all = state.partners;
@@ -800,13 +1048,14 @@ function renderBooksAdmin() {
   });
 
   if (!filtered.length) {
-    listEl.innerHTML = `<div class="empty-state">لا توجد كتب مطابقة. اضغط «إضافة كتاب» لإدراج أول إصدار.</div>`;
+    listEl.innerHTML = `<div class="empty-state">لا توجد كتب مطابقة. اضغط «إضافة كتاب» لإدراج إصدار جديد، أو ستظهر كتب الشركاء هنا تلقائياً فور نشرها من مواقعهم.</div>`;
     return;
   }
 
   listEl.innerHTML = filtered.map((b) => {
     const partner = getPartnerById(b.partnerId);
     const isCurr = Boolean(b.isCurriculum || partner?.type === "curriculum");
+    const isProtectedVault = Boolean(b.externalId && !b.fileUrl);
     return `
       <article class="book-admin-card glass-panel">
         <div class="book-admin-cover">
@@ -817,6 +1066,7 @@ function renderBooksAdmin() {
           <span class="field-hint safe-text">${escapeHtml(b.authorName || "—")} · ${escapeHtml(partner?.name || "غير مرتبط")}</span>
           <div class="inline-actions" style="gap:5px;">
             <span class="pill-tag pill-neutral">${escapeHtml(String(b.format || "pdf").toUpperCase())}</span>
+            ${isProtectedVault ? `<span class="pill-tag pill-accent">خزنة محمية</span>` : ""}
             ${isCurr ? `<span class="pill-tag pill-info">منهج دراسي</span>` : ""}
             ${b.freeRead ? `<span class="pill-tag pill-ok">مجاني</span>` : ""}
             ${b.kidsFriendly ? `<span class="pill-tag pill-accent">أطفال</span>` : ""}
@@ -832,16 +1082,16 @@ function renderBooksAdmin() {
   }).join("");
 }
 
-function openBookModal(bookId = null) {
+function openBookModal(bookId = null, presetPartnerId = null) {
   if (!state.partners.length) {
-    return showToast("أضف مكتبة أو شريكاً أولاً", "يجب وجود شريك أو مكتبة تابعة لـ ص أو منهج دراسي لربط الكتاب به.", "warning");
+    return showToast("أضف مكتبة أو شريكاً أولاً", "يجب وجود مكتبة تابعة لـ ص أو منهج دراسي لربط الكتاب به.", "warning");
   }
   const b = bookId ? state.books.find((x) => x.id === bookId) : null;
   $("modal-book-title").textContent = b ? `تعديل كتاب: ${b.title}` : "إضافة كتاب جديد";
   $("b-id").value = b?.id || "";
   $("b-title").value = b?.title || "";
   $("b-author").value = b?.authorName || "";
-  $("b-partner").value = b?.partnerId || state.partners[0].id;
+  $("b-partner").value = b?.partnerId || presetPartnerId || state.partners[0].id;
   $("b-category").value = b?.category || "";
   $("b-format").value = b?.format || "pdf";
   $("b-file-url").value = b?.fileUrl || "";
@@ -851,6 +1101,14 @@ function openBookModal(bookId = null) {
   $("b-free").checked = Boolean(b?.freeRead);
   $("b-kids").checked = Boolean(b?.kidsFriendly);
   $("b-published").checked = b ? b.published !== false : true;
+
+  const statusEl = $("b-upload-status");
+  if (statusEl) {
+    statusEl.textContent = b?.externalId
+      ? `الملف مرتبط حالياً بالخزنة المحمية (${b.externalId}) — يمكنك رفع ملف جديد لاستبداله.`
+      : "اختر ملف PDF أو EPUB ليُرفع محمياً دون رابط عام ويُربط تلقائياً بالكتاب.";
+  }
+
   openModal("modal-book");
 }
 
@@ -863,6 +1121,7 @@ async function saveBookForm(e) {
 
   const partner = getPartnerById(partnerId);
   const isCurriculum = partner?.type === "curriculum";
+  const isInternal = Boolean(partner?.isSaadOwned || isCurriculum);
 
   const payload = {
     title,
@@ -883,6 +1142,15 @@ async function saveBookForm(e) {
   };
 
   try {
+    // التأكد من ربط المكتبات التابعة لـ ص والمناهج برابط الجسر السحابي تلقائياً
+    if (isInternal && partner && !partner.bridgeUrl) {
+      await setDoc(doc(db, "partners", partner.id), {
+        bridgeUrl: getSaadBridgeUrl(),
+        connectionStatus: "connected",
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    }
+
     if (id) {
       await setDoc(doc(db, "books", id), payload, { merge: true });
     } else {
@@ -1035,7 +1303,7 @@ async function handleCreateCoupon(e) {
 }
 
 /* ==========================================================================
-   12. هوية التطبيق والألوان + حسابات الإدارة الاحتياطية + دليل الربط
+   12. هوية التطبيق والجسر السحابي + الحسابات الاحتياطية + دليل الربط
    ========================================================================== */
 
 function populateBrandingForm() {
@@ -1045,6 +1313,7 @@ function populateBrandingForm() {
 
   $("set-app-name").value = s.appName || "ص";
   $("set-default-devices").value = Number(s.defaultMaxDevices) || 5;
+  if ($("set-saad-bridge-url")) $("set-saad-bridge-url").value = s.saadBridgeUrl || DEFAULT_SAAD_BRIDGE_URL;
   $("set-logo-url").value = s.logoUrl || "";
   $("set-icon-url").value = s.iconUrl || "";
 
@@ -1071,9 +1340,12 @@ function populateBrandingForm() {
 
 async function saveBrandingForm(e) {
   e.preventDefault();
+  const bridgeUrl = ($("set-saad-bridge-url")?.value || "").trim().replace(/\/+$/, "") || DEFAULT_SAAD_BRIDGE_URL;
+
   const payload = {
     appName: $("set-app-name").value.trim() || "ص",
     defaultMaxDevices: Math.max(1, Number($("set-default-devices").value) || 5),
+    saadBridgeUrl: bridgeUrl,
     logoUrl: $("set-logo-url").value.trim(),
     iconUrl: $("set-icon-url").value.trim(),
     theme: {
@@ -1103,8 +1375,17 @@ async function saveBrandingForm(e) {
   try {
     await setDoc(doc(db, "settings", "app"), payload, { merge: true });
     state.appSettings = { ...state.appSettings, ...payload };
+
+    // تحديث رابط الجسر تلقائياً لكل المكتبات التابعة لـ ص والمناهج الدراسية
+    const internalPartners = state.partners.filter(
+      (p) => (p.isSaadOwned || p.type === "curriculum") && p.bridgeUrl !== bridgeUrl
+    );
+    await Promise.all(internalPartners.map((p) =>
+      setDoc(doc(db, "partners", p.id), { bridgeUrl, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {})
+    ));
+
     populateGuideTemplates();
-    showToast("تم حفظ هوية التطبيق", "ستظهر التغييرات فوراً عند فتح تطبيق ص.", "success");
+    showToast("تم حفظ هوية التطبيق والجسر", "تُحدّث الإعدادات فوراً داخل تطبيق ص.", "success");
   } catch (err) {
     showToast("تعذّر الحفظ", err.message, "error");
   }
@@ -1162,43 +1443,17 @@ function populateGuideTemplates() {
   const appName = state.appSettings.appName || "ص";
   const invite = [
     `السلام عليكم ورحمة الله،`,
-    `يسعدنا دعوتكم للانضمام إلى منصة القراءة الرقمية المستقلة «${appName}»؛ لنوفّر لقرّائكم تجربة قراءة فائقة النظافة لملفات EPUB و PDF مع دعم القراءة بدون إنترنت والتقييمات والمتابعة الفورية لإصداراتكم.`,
+    `يسعدنا دعوتكم للانضمام إلى منصة القراءة الرقمية المستقلة «${appName}»؛ لنوفّر لقرّائكم تجربة قراءة سريعة ونظيفة لملفات EPUB و PDF مع دعم القراءة بدون إنترنت والتقييمات والمتابعة الفورية لإصداراتكم.`,
     ``,
-    `للبدء السريع نحتاج منكم:`,
-    `1) شعار دار النشر/المكتبة بمقاس مربع (1:1) ونبذة تعريفية ورابط موقعكم.`,
-    `2) عدد الأجهزة المسموح بها لكل مشترك لديكم (الافتراضي 5 أجهزة).`,
-    `3) رابط التحقق من الاشتراكات (Verify URL) ورابط جسر الملفات (إن وجد).`,
+    `آلية الربط الأوتوماتيكي معنا بسيطة بالكامل:`,
+    `1) تزودوننا باسم دار النشر/المكتبة وشعار مربع (1:1) ونبذة قصيرة ورابط موقعكم.`,
+    `2) نُرسل لكم فوراً مفتاح API خاصاً بكم مع كود الربط الجاهز؛ وبمجرد وضعه في موقعكم تظهر رواياتكم وتتحدث وتُحذف في تطبيق «${appName}» لحظياً دون أي تدخل يدوي.`,
     ``,
     `ملاحظة: يلتزم تطبيق «${appName}» بسياسة فك ارتباط عادلة تحفظ وصول المشتركين الحاليين حتى نهاية مدة اشتراكهم.`
   ].join("\n");
 
-  const tech = [
-    `=== SAAD PLATFORM PARTNER API SPEC ===`,
-    ``,
-    `1) Subscription Verification Endpoint (Verify URL):`,
-    `   Method : GET`,
-    `   URL    : https://YOUR-DOMAIN/verify?email={reader_email}`,
-    `   CORS   : Access-Control-Allow-Origin: *`,
-    `   JSON Response:`,
-    `   {`,
-    `     "active": true,`,
-    `     "expiresAt": "2027-12-31T23:59:59Z",`,
-    `     "ownedBookIds": ["book_id_1", "book_id_2"]`,
-    `   }`,
-    ``,
-    `2) Protected Book Stream Endpoint (Bridge URL — Optional):`,
-    `   Method : GET`,
-    `   URL    : https://YOUR-BRIDGE/read?bookId={externalId}`,
-    `   Header : Authorization: Bearer <Firebase_ID_Token>`,
-    `   Response Headers:`,
-    `     Content-Type: application/pdf  (or application/epub+zip)`,
-    `     X-Book-Format: pdf             (or epub)`,
-    `     Access-Control-Allow-Origin: *`,
-    `     Access-Control-Expose-Headers: X-Book-Format`
-  ].join("\n");
-
   if ($("guide-invite-template")) $("guide-invite-template").textContent = invite;
-  if ($("guide-tech-template")) $("guide-tech-template").textContent = tech;
+  if ($("guide-tech-template")) $("guide-tech-template").textContent = buildPartnerPushSnippet();
 }
 
 function renderAll() {
@@ -1274,18 +1529,26 @@ function bindEvents() {
     btn.addEventListener("click", () => { state.partnerFilter = btn.dataset.pfilter; renderPartners(); });
   });
 
-  $("p-type")?.addEventListener("change", togglePartnerCurriculumFields);
+  $("p-type")?.addEventListener("change", togglePartnerModalFields);
+  $("p-is-saad")?.addEventListener("change", togglePartnerModalFields);
   $("btn-regen-api-key")?.addEventListener("click", () => {
     $("p-api-key").value = generateApiKey();
     showToast("تم توليد مفتاح API جديد", "تذكّر الضغط على حفظ بيانات الشريك لاعتماده.", "info", 2600);
   });
   $("form-partner")?.addEventListener("submit", savePartnerForm);
 
-  // الكتب
+  // الكتب والرفع المباشر للجسر السحابي
   $("btn-open-add-book")?.addEventListener("click", () => openBookModal(null));
   $("books-search-input")?.addEventListener("input", renderBooksAdmin);
   $("books-partner-filter")?.addEventListener("change", renderBooksAdmin);
   $("form-book")?.addEventListener("submit", saveBookForm);
+
+  $("btn-upload-book-file")?.addEventListener("click", () => $("input-book-file-upload")?.click());
+  $("input-book-file-upload")?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (file) await uploadBookFileToBridge(file);
+    e.target.value = "";
+  });
 
   // الاشتراكات والأكواد
   $("sub-scope")?.addEventListener("change", (e) => {
@@ -1297,7 +1560,8 @@ function bindEvents() {
   $("form-grant-sub")?.addEventListener("submit", handleGrantSubscription);
   $("form-create-coupon")?.addEventListener("submit", handleCreateCoupon);
 
-  // الهوية والألوان
+  // الهوية والجسر السحابي والألوان
+  $("btn-test-bridge")?.addEventListener("click", testBridgeConnection);
   $("col-glass-alpha")?.addEventListener("input", (e) => {
     $("val-glass-alpha").textContent = `${e.target.value}%`;
   });
@@ -1308,7 +1572,7 @@ function bindEvents() {
   });
   $("form-branding")?.addEventListener("submit", saveBrandingForm);
 
-  // رفع وضغط الصور (شعار التطبيق، الأيقونة المربعة، شعار الشريك، غلاف الكتاب)
+  // رفع وضغط الصور
   const bindImageUpload = (btnId, inputId, targetInputId, w, h, square) => {
     $(btnId)?.addEventListener("click", () => $(inputId)?.click());
     $(inputId)?.addEventListener("change", async (e) => {
@@ -1332,7 +1596,7 @@ function bindEvents() {
   // الحسابات الاحتياطية ودليل الربط
   $("form-add-backup-admin")?.addEventListener("submit", handleAddBackupAdmin);
   $("btn-copy-invite-text")?.addEventListener("click", () => copyToClipboard($("guide-invite-template")?.textContent || "", "تم نسخ رسالة الدعوة"));
-  $("btn-copy-tech-spec")?.addEventListener("click", () => copyToClipboard($("guide-tech-template")?.textContent || "", "تم نسخ المواصفات التقنية"));
+  $("btn-copy-tech-spec")?.addEventListener("click", () => copyToClipboard($("guide-tech-template")?.textContent || "", "تم نسخ الكود القياسي"));
 
   // النوافذ والتأكيد
   $("btn-confirm-yes")?.addEventListener("click", async () => {
@@ -1347,7 +1611,7 @@ function bindEvents() {
   // تفويض النقرات الموحّد
   document.addEventListener("click", async (e) => {
     const el = e.target.closest(
-      "[data-copy-partner-key],[data-copy-partner-guide],[data-edit-partner],[data-del-partner],[data-edit-book],[data-del-book],[data-toggle-sub],[data-del-sub],[data-copy-coupon],[data-toggle-coupon],[data-del-coupon],[data-del-backup-admin]"
+      "[data-copy-partner-key],[data-copy-partner-guide],[data-quick-add-book-for],[data-edit-partner],[data-del-partner],[data-edit-book],[data-del-book],[data-toggle-sub],[data-del-sub],[data-copy-coupon],[data-toggle-coupon],[data-del-coupon],[data-del-backup-admin]"
     );
     if (!el) return;
 
@@ -1359,8 +1623,12 @@ function bindEvents() {
 
     if (el.dataset.copyPartnerGuide) {
       const p = getPartnerById(el.dataset.copyPartnerGuide);
-      if (p) copyToClipboard(buildPartnerOnboardingMessage(p), `تم نسخ دليل الربط الخاص بـ «${p.name}»`);
+      if (p) copyToClipboard(buildPartnerOnboardingMessage(p), `تم نسخ حزمة الربط الخاصة بـ «${p.name}»`);
       return;
+    }
+
+    if (el.dataset.quickAddBookFor) {
+      return openBookModal(null, el.dataset.quickAddBookFor);
     }
 
     if (el.dataset.editPartner) return openPartnerModal(el.dataset.editPartner);
@@ -1381,7 +1649,12 @@ function bindEvents() {
     if (el.dataset.delBook) {
       const b = state.books.find((x) => x.id === el.dataset.delBook);
       if (!b) return;
-      return askConfirm("حذف كتاب", `سيتم حذف «${b.title}» نهائياً من كتالوج ص.`, async () => {
+      return askConfirm("حذف كتاب", `سيتم حذف «${b.title}» من كتالوج ص (وملفه المحمي من خزنة R2 إن وجد).`, async () => {
+        const partner = getPartnerById(b.partnerId);
+        const isInternal = Boolean(partner?.isSaadOwned || partner?.type === "curriculum" || b.isCurriculum);
+        if (isInternal && b.externalId) {
+          await deleteBookFileFromBridge(b.externalId);
+        }
         await deleteDoc(doc(db, "books", b.id));
         await loadAllAdminData();
         showToast("تم حذف الكتاب", "", "info");
