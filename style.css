@@ -799,3 +799,49 @@ body.app-dark .modal-header h3 { color: #f1f5f9; }
   .cards-grid, .books-admin-grid { grid-template-columns: minmax(0, 1fr); }
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* ==========================================================================
+   9. إضافات v3.0: المؤلفون، مركز الدعم، ومحرر سياسة الشركاء
+   ========================================================================== */
+
+.author-default-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--brand-soft);
+  color: var(--brand);
+  border: 2px solid var(--border-glass);
+  outline: 1.5px solid var(--brand-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.author-default-avatar .ms-icon { font-size: 28px; }
+.author-default-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.policy-editor {
+  min-height: 240px;
+  line-height: 1.78;
+  font-size: 0.85rem;
+}
+
+.ticket-row {
+  padding: 13px 15px;
+  border-radius: var(--r-xl);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ticket-row-main { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ticket-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ticket-row-head strong { font-size: 0.90rem; color: var(--ink-primary); }
+.ticket-preview-img {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border-glass);
+}
