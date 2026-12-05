@@ -1,9 +1,10 @@
 /* ==========================================================================
-   لوحة تحكم منصة «ص» (saad-admin) — المحرك البرمجي المحدّث (الجزء 1 من 2)
+   لوحة تحكم منصة «ص» (saad-admin) — المحرك البرمجي v3.0 (الجزء 1 من 2)
    - مشروع Firebase: saad-app01
    - المالك الأساسي المثبّت برمجياً: rawialshamal@gmail.com + حسابات احتياطية
-   - ربط الجسر السحابي (Cloudflare R2) للرفع المباشر والحذف الآمن لكتب ص والمناهج
-   - أتمتة ربط الشركاء بمفتاح API فقط + مؤشر حالة الربط (بانتظار الربط / تم الربط)
+   - إدارة الشركاء ومكتبات ص + فصول المناهج المرنة + كتالوج الكتب والمعاينة المجانية
+   - إدارة المؤلفين (سحب تلقائي من الكتب) + مركز الدعم وطلبات تحديث بيانات الكتّاب
+   - التحكم بقفل المتصفح (App-Only Mode) + الروابط الذكية + محرر سياسة الشركاء
    ========================================================================== */
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
@@ -46,6 +47,7 @@ const FIREBASE_CONFIG = {
 
 const PRIMARY_FOUNDER = "rawialshamal@gmail.com";
 const DEFAULT_SAAD_BRIDGE_URL = "https://saad-bridge.a1hmedrashad.workers.dev";
+const DEFAULT_ANDROID_PACKAGE = "com.saad.reader";
 
 const DEFAULT_THEME = {
   brand: "#1e3a5f",
@@ -61,15 +63,37 @@ const DEFAULT_THEME = {
   animatedBg: true
 };
 
+const DEFAULT_PARTNERS_POLICY = `1. طبيعة الشراكة مع منصة «ص»
+توفّر منصة «ص» بنية قراءة رقمية آمنة ومتكاملة لدور النشر والمكتبات الرقمية والمبادرات الثقافية، لعرض إصداراتها داخل تطبيق أندرويد محمي ضد تصوير الشاشة وتسجيلها، مع مزامنة فورية للكتب والاشتراكات عبر مفتاح API خاص بكل شريك.
+
+2. ما تقدّمه منصة «ص» للشريك
+• صفحة مستقلة داخل التطبيق تحمل شعار الشريك ونبذته ورابط موقعه الرسمي وزر متابعة يرسل تنبيهات للقراء فور صدور كل كتاب جديد.
+• ربط تلقائي بمفتاح API دون تدخل يدوي؛ أي كتاب أو اشتراك يُضاف أو يُعدّل أو يُحذف من موقع الشريك ينعكس لحظياً في «ص».
+• حماية عرض الكتب داخل التطبيق وتقييد عدد الأجهزة المسموح بها لكل مشترك وفق الحد الذي يختاره الشريك.
+• ظهور أعمال الشريك ضمن خوارزمية الاكتشاف والبحث الذكي وصفحات المؤلفين.
+
+3. التزامات الشريك وحقوق الملكية
+• يقرّ الشريك بامتلاكه حقوق النشر الرقمية لجميع الكتب والملفات المرفوعة عبر حسابه، ويتحمل المسؤولية القانونية الكاملة عن محتواها.
+• يحتفظ الشريك بملكيته الكاملة لملفاته وقواعد بياناته واشتراكاته، وتتم عمليات الدفع والاشتراك عبر قنوات الشريك المعتمدة أو وفق الاتفاق المبرم.
+• يلتزم الشريك بتوفير ملفات سليمة بصيغة PDF أو EPUB وبيانات دقيقة للعنوان والمؤلف والغلاف.
+
+4. سياسة فك الارتباط العادل وحماية القراء
+في حال رغبة أي طرف بإنهاء الاستضافة أو عدم تجديدها، يُفعّل وضع «فك الارتباط التدريجي العادل»: يتوقف ربط الاشتراكات الجديدة فوراً، وتبقى الكتب متاحة للقراءة للمشتركين الحاليين فقط حتى نهاية مدة اشتراكهم السارية، حفظاً لثقة القارئ وحقوقه.
+
+5. التحديث والتواصل
+تخضع هذه السياسة للتطوير المستمر بما يخدم الشركاء والقراء، ويمكن التواصل مع إدارة منصة «ص» في أي وقت عبر مركز الدعم أو قنوات الشراكة المعتمدة.`;
+
 const TAB_META = {
-  overview:      { title: "نظرة عامة والتنبيهات", sub: "متابعة حالة المنصة، تنبيهات الشركاء، وفك الارتباط العادل" },
+  overview:      { title: "نظرة عامة والتنبيهات", sub: "متابعة حالة المنصة، تنبيهات الشركاء، وقفل المتصفح" },
   partners:      { title: "الشركاء ومكتبات «ص»", sub: "إدارة دور النشر والمكتبات الرقمية ومكتبات ص وحالة ربط API" },
-  curricula:     { title: "المناهج الدراسية", sub: "إدارة المناهج الدراسية المعزولة عن البحث العام" },
-  books:         { title: "كتالوج الكتب", sub: "رفع كتب مكتبات ص والمناهج مباشرة إلى الخزنة السحابية ومراقبة كتب الشركاء" },
-  subscriptions: { title: "الاشتراكات وأكواد الهدايا", sub: "منح الاشتراكات اليدوية وإصدار أكواد التجربة والمسابقات" },
-  branding:      { title: "هوية التطبيق والجسر", sub: "تخصيص الشعار والأيقونة والألوان وربط الجسر السحابي (Cloudflare R2)" },
+  curricula:     { title: "المناهج الدراسية والفصول", sub: "إدارة المناهج الدراسية المعزولة وفصولها/أترامها المرنة" },
+  books:         { title: "كتالوج الكتب", sub: "رفع كتب مكتبات ص والمناهج مباشرة إلى الخزنة السحابية وضبط المعاينة" },
+  authors:       { title: "المؤلفون", sub: "سحب أسماء المؤلفين تلقائياً من الكتب وتحديث صورهم ونبذهم" },
+  support:       { title: "الدعم وطلبات الكتّاب", sub: "تذاكر الدعم الفني وطلبات تحديث بيانات المؤلفين والشراكة" },
+  subscriptions: { title: "الاشتراكات وأكواد الهدايا", sub: "منح اشتراكات Pro اليدوية وإصدار أكواد التجربة والمسابقات" },
+  branding:      { title: "التطبيق، القفل، والجسر", sub: "الهوية، قفل المتصفح للأندرويد، الروابط الذكية، المعاينة، وجسر R2" },
   access:        { title: "حسابات الإدارة الاحتياطية", sub: "حماية الوصول للوحة التحكم عبر بريدات Google إضافية" },
-  guide:         { title: "دليل الربط التلقائي", sub: "مرجعك الدائم لإضافة الشركاء وحزمة الربط الذاتي بمفتاح API" }
+  guide:         { title: "دليل الربط وسياسة الشركاء", sub: "محرر سياسة الشركاء ومرجعك الدائم لحزمة الربط بمفتاح API" }
 };
 
 const PARTNER_STATUS_LABELS = {
@@ -78,6 +102,19 @@ const PARTNER_STATUS_LABELS = {
   interrupted_tech:  { text: "توقف تقني مؤقت", cls: "pill-warn" },
   interrupted_legal: { text: "انقطاع تنظيمي", cls: "pill-danger" },
   suspended:         { text: "مخفي تماماً", cls: "pill-neutral" }
+};
+
+const TICKET_TYPE_LABELS = {
+  support:         { text: "دعم فني", cls: "pill-info" },
+  author_update:   { text: "تحديث بيانات كاتب", cls: "pill-accent" },
+  partner_inquiry: { text: "طلب شراكة واستضافة", cls: "pill-ok" },
+  bug:             { text: "بلاغ خلل", cls: "pill-warn" }
+};
+
+const TICKET_STATUS_LABELS = {
+  open:     { text: "مفتوحة", cls: "pill-warn" },
+  resolved: { text: "تمت المعالجة", cls: "pill-ok" },
+  rejected: { text: "مرفوضة", cls: "pill-danger" }
 };
 
 const fbApp = initializeApp(FIREBASE_CONFIG);
@@ -93,17 +130,20 @@ const state = {
   isPrimaryFounder: false,
   backupAdmins: [],
   appSettings: {},
-  partners: [],        // يتضمن حقل apiKey المجلوب من private/config
+  partners: [],
   books: [],
+  authors: [],
+  tickets: [],
   subscriptions: [],
   coupons: [],
   activeTab: "overview",
   partnerFilter: "all",
+  ticketFilter: "all",
   confirmCallback: null
 };
 
 /* ==========================================================================
-   3. أدوات مساعدة عامة + الجسر السحابي + ضغط الصور + النسخ
+   3. أدوات مساعدة عامة + ضغط الصور + النسخ
    ========================================================================== */
 
 const $ = (id) => document.getElementById(id);
@@ -120,6 +160,17 @@ function escapeHtml(val) {
 
 function normalizeEmail(email) {
   return String(email || "").trim().toLowerCase();
+}
+
+function normalizeNameKey(name) {
+  return String(name || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/\s+/g, " ");
 }
 
 function getSaadBridgeUrl() {
@@ -241,7 +292,6 @@ async function copyToClipboard(text, successTitle = "تم النسخ بنجاح"
   }
 }
 
-// ضغط الصور قبل حفظها لتبقى قاعدة البيانات خفيفة وسريعة
 function compressImageFile(file, maxW = 240, maxH = 240, squareCrop = true, quality = 0.78) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
@@ -404,11 +454,13 @@ async function verifyAdminAccess(user) {
 
 async function loadAllAdminData() {
   try {
-    const [appSnap, accessSnap, partnersSnap, booksSnap, subsSnap, couponsSnap] = await Promise.all([
+    const [appSnap, accessSnap, partnersSnap, booksSnap, authorsSnap, ticketsSnap, subsSnap, couponsSnap] = await Promise.all([
       getDoc(doc(db, "settings", "app")).catch(() => null),
       getDoc(doc(db, "settings", "access")).catch(() => null),
       getDocs(collection(db, "partners")).catch(() => null),
       getDocs(collection(db, "books")).catch(() => null),
+      getDocs(collection(db, "authors")).catch(() => null),
+      getDocs(collection(db, "supportTickets")).catch(() => null),
       getDocs(collection(db, "subscriptions")).catch(() => null),
       getDocs(collection(db, "coupons")).catch(() => null)
     ]);
@@ -422,7 +474,6 @@ async function loadAllAdminData() {
       ? partnersSnap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => p.trashed !== true)
       : [];
 
-    // جلب مفاتيح API السرية لكل شريك من partners/{id}/private/config
     await Promise.all(rawPartners.map(async (p) => {
       try {
         const privSnap = await getDoc(doc(db, "partners", p.id, "private", "config"));
@@ -438,6 +489,18 @@ async function loadAllAdminData() {
       ? booksSnap.docs
           .map((d) => ({ id: d.id, ...d.data() }))
           .filter((b) => b.trashed !== true)
+          .sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt))
+      : [];
+
+    state.authors = authorsSnap
+      ? authorsSnap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ar"))
+      : [];
+
+    state.tickets = ticketsSnap
+      ? ticketsSnap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
           .sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt))
       : [];
 
@@ -494,16 +557,34 @@ function renderOverview() {
   const now = Date.now();
   const activeSubs = state.subscriptions.filter((s) => s.active !== false && (s.lifetime || toMs(s.expiresAt) > now));
   const activeCoupons = state.coupons.filter((c) => c.active !== false && (c.usedCount || 0) < (c.maxUses || 1));
+  const openTickets = state.tickets.filter((t) => !t.status || t.status === "open");
+
+  // عدّاد المؤلفين يشمل المؤلفين المسجلين + الأسماء الفريدة في الكتب
+  const authorNamesSet = new Set(state.authors.map((a) => normalizeNameKey(a.name)).filter(Boolean));
+  state.books.forEach((b) => {
+    const k = normalizeNameKey(b.authorName);
+    if (k) authorNamesSet.add(k);
+  });
 
   $("stat-partners").textContent = generalPartners.length;
   $("stat-saad-libs").textContent = saadLibs.length;
   $("stat-books").textContent = state.books.length;
+  if ($("stat-authors")) $("stat-authors").textContent = authorNamesSet.size;
   $("stat-curricula").textContent = curricula.length;
   $("stat-subs").textContent = activeSubs.length;
   $("stat-coupons").textContent = activeCoupons.length;
+  if ($("stat-tickets")) $("stat-tickets").textContent = openTickets.length;
 
+  const supBadge = $("nav-support-badge");
+  if (supBadge) {
+    supBadge.textContent = openTickets.length;
+    supBadge.classList.toggle("hidden", openTickets.length === 0);
+  }
+
+  if ($("quick-toggle-app-only")) $("quick-toggle-app-only").checked = state.appSettings.appOnlyMode === true;
   if ($("quick-toggle-curricula")) $("quick-toggle-curricula").checked = state.appSettings.curriculaEnabled !== false;
   if ($("quick-toggle-unified")) $("quick-toggle-unified").checked = state.appSettings.unifiedEnabled !== false;
+  if ($("quick-toggle-partners-portal")) $("quick-toggle-partners-portal").checked = state.appSettings.partnersPortalEnabled !== false;
 
   const alerts = [];
   state.partners.forEach((p) => {
@@ -568,7 +649,7 @@ function renderOverview() {
 }
 
 /* ==========================================================================
-   8. حزمة الربط التلقائي للشركاء (API Key فقط) وعرض بطاقات الشركاء
+   8. حزمة الربط التلقائي للشركاء (API Key) وعرض بطاقات الشركاء والمناهج
    ========================================================================== */
 
 function buildPartnerPushSnippet(partnerId = "PARTNER_ID", apiKey = "YOUR_SAAD_API_KEY") {
@@ -582,7 +663,6 @@ function buildPartnerPushSnippet(partnerId = "PARTNER_ID", apiKey = "YOUR_SAAD_A
     `const COMMIT_URL = \`https://firestore.googleapis.com/v1/projects/\${SAAD_PROJECT}/databases/(default)/documents:commit?key=\${SAAD_API_KEY}\`;`,
     `const DOC_BASE   = \`projects/\${SAAD_PROJECT}/databases/(default)/documents\`;`,
     ``,
-    `// 1) نشر أو تحديث رواية لحظياً في تطبيق «ص» + تفعيل حالة «تم الربط» تلقائياً`,
     `async function pushBookToSaad(book) {`,
     `  const bookDocId = \`\${PARTNER_ID}_\${book.id}\`;`,
     `  const body = {`,
@@ -616,6 +696,7 @@ function buildPartnerPushSnippet(partnerId = "PARTNER_ID", apiKey = "YOUR_SAAD_A
     `          name: \`\${DOC_BASE}/books/\${bookDocId}\`,`,
     `          fields: {`,
     `            partnerId:    { stringValue: PARTNER_ID },`,
+    `            sourceBookId: { stringValue: String(book.id) },`,
     `            title:        { stringValue: String(book.title || "") },`,
     `            authorName:   { stringValue: String(book.authorName || "") },`,
     `            category:     { stringValue: String(book.category || "") },`,
@@ -643,7 +724,6 @@ function buildPartnerPushSnippet(partnerId = "PARTNER_ID", apiKey = "YOUR_SAAD_A
     `  return res.json();`,
     `}`,
     ``,
-    `// 2) حذف رواية من تطبيق «ص» لحظياً عند حذفها من موقع الشريك`,
     `async function deleteBookFromSaad(localBookId) {`,
     `  const body = {`,
     `    writes: [`,
@@ -671,6 +751,7 @@ function buildPartnerPushSnippet(partnerId = "PARTNER_ID", apiKey = "YOUR_SAAD_A
 function buildPartnerOnboardingMessage(partner) {
   const appName = state.appSettings.appName || "ص";
   const maxDev = partner.maxDevices || state.appSettings.defaultMaxDevices || 5;
+  const policyLink = `${getSaadBridgeUrl()}/go/partners-policy`;
   return [
     `مرحباً بكم شركاءنا في «${partner.name}» ✨`,
     `تم تفعيل حسابكم للربط التلقائي مع تطبيق القراءة الرقمية «${appName}».`,
@@ -680,6 +761,7 @@ function buildPartnerOnboardingMessage(partner) {
     `• معرّف الشريك (Partner ID): ${partner.id}`,
     `• مفتاح الربط السري (API Key): ${partner.apiKey || "(أعد توليده من لوحة ص)"}`,
     `• الحد المعتمد للأجهزة لكل مشترك: ${maxDev} أجهزة`,
+    `• سياسة الشركاء الرسمية: ${policyLink}`,
     ``,
     `📋 كود الربط الجاهز لمبرمج موقعكم (أو الذكاء الاصطناعي لديكم):`,
     buildPartnerPushSnippet(partner.id, partner.apiKey || "YOUR_SAAD_API_KEY")
@@ -697,6 +779,7 @@ function buildPartnerCardHtml(p) {
   const isInternal = Boolean(p.isSaadOwned || p.type === "curriculum");
   const isConnected = p.connectionStatus === "connected";
   const fairInfo = p.status === "disconnecting" ? getFairDisconnectEndDate(p.id) : null;
+  const terms = Array.isArray(p.terms) ? p.terms.filter(Boolean) : [];
 
   return `
     <article class="partner-card glass-panel">
@@ -717,6 +800,10 @@ function buildPartnerCardHtml(p) {
       </div>
 
       ${p.bio ? `<p class="field-hint safe-text">${escapeHtml(p.bio)}</p>` : ""}
+      ${p.type === "curriculum" && terms.length ? `
+        <div class="inline-actions" style="gap:5px;">
+          ${terms.map((t) => `<span class="pill-tag pill-info">${escapeHtml(t)}</span>`).join("")}
+        </div>` : ""}
 
       <div class="partner-meta-grid">
         <div><span>عدد الكتب</span><strong>${booksCount} كتاب</strong></div>
@@ -781,16 +868,140 @@ function renderCurricula() {
   const list = state.partners.filter((p) => p.type === "curriculum");
   listEl.innerHTML = list.length
     ? list.map(buildPartnerCardHtml).join("")
-    : `<div class="empty-state">لم تُضف مناهج دراسية بعد. اضغط «إضافة منهج دراسي» لإنشاء أول منهج معزول.</div>`;
+    : `<div class="empty-state">لم تُضف مناهج دراسية بعد. اضغط «إضافة منهج دراسي» لإنشاء أول منهج معزول بفصوله.</div>`;
+}
+
+/* ==========================================================================
+   9. إدارة المؤلفين (سحب تلقائي من الكتب + أيقونة افتراضية أو صورة مخصصة)
+   ========================================================================== */
+
+function getMergedAuthorsList() {
+  const map = new Map();
+
+  state.authors.forEach((a) => {
+    const k = normalizeNameKey(a.name);
+    if (!k) return;
+    map.set(k, { ...a, booksCount: 0, saved: true });
+  });
+
+  state.books.forEach((b) => {
+    const rawName = String(b.authorName || "").trim();
+    const k = normalizeNameKey(rawName);
+    if (!k) return;
+    if (map.has(k)) {
+      map.get(k).booksCount += 1;
+    } else {
+      map.set(k, {
+        id: "",
+        name: rawName,
+        photoUrl: "",
+        bio: "",
+        socialUrl: "",
+        verified: false,
+        booksCount: 1,
+        saved: false
+      });
+    }
+  });
+
+  return Array.from(map.values()).sort((a, b) => (b.booksCount - a.booksCount) || String(a.name).localeCompare(String(b.name), "ar"));
+}
+
+function renderAuthorsAdmin() {
+  const listEl = $("authors-admin-list");
+  if (!listEl) return;
+
+  const q = normalizeNameKey($("authors-search-input")?.value || "");
+  const list = getMergedAuthorsList().filter((a) => !q || normalizeNameKey(`${a.name} ${a.bio || ""}`).includes(q));
+
+  if (!list.length) {
+    listEl.innerHTML = `<div class="empty-state">لا يوجد مؤلفون مطابقون حالياً. اضغط «استيراد الأسماء من الكتب» أو «إضافة مؤلف».</div>`;
+    return;
+  }
+
+  listEl.innerHTML = list.map((a) => `
+    <article class="partner-card glass-panel">
+      <div class="partner-card-head">
+        <div class="author-default-avatar">
+          ${a.photoUrl ? `<img src="${escapeHtml(a.photoUrl)}" alt="${escapeHtml(a.name)}">` : `<span class="ms-icon">history_edu</span>`}
+        </div>
+        <div class="partner-head-meta">
+          <h4 class="safe-text">${escapeHtml(a.name)}</h4>
+          <div class="inline-actions" style="gap:5px;">
+            <span class="pill-tag pill-info">${a.booksCount} أعمال</span>
+            ${a.verified ? `<span class="pill-tag pill-ok">موثّق ✓</span>` : ""}
+            <span class="pill-tag ${a.photoUrl ? "pill-accent" : "pill-neutral"}">${a.photoUrl ? "صورة مخصصة" : "أيقونة افتراضية"}</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="field-hint safe-text">${escapeHtml(a.bio || "بدون نبذة بعد — يمكنك إضافتها من زر التعديل.")}</p>
+
+      <div class="partner-card-actions">
+        <button type="button" class="btn btn-soft btn-xs" data-edit-author-name="${escapeHtml(a.name)}" data-edit-author-id="${escapeHtml(a.id || "")}">
+          <span class="ms-icon">edit</span><span>تعديل الصورة والنبذة</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-xs" data-copy-author-link="${escapeHtml(a.name)}">
+          <span class="ms-icon">share</span><span>نسخ الرابط</span>
+        </button>
+        ${a.saved ? `<button type="button" class="btn btn-danger btn-xs" data-del-author="${escapeHtml(a.id)}">حذف</button>` : ""}
+      </div>
+    </article>`).join("");
+}
+
+/* ==========================================================================
+   10. مركز الدعم وطلبات تحديث بيانات الكتّاب والشراكة
+   ========================================================================== */
+
+function renderSupportTickets() {
+  const listEl = $("support-tickets-list");
+  if (!listEl) return;
+
+  $$("[data-tkfilter]").forEach((b) => b.classList.toggle("active", b.dataset.tkfilter === state.ticketFilter));
+
+  const filtered = state.tickets.filter((t) => {
+    const st = t.status || "open";
+    if (state.ticketFilter === "open") return st === "open";
+    if (state.ticketFilter === "resolved") return st === "resolved";
+    if (state.ticketFilter === "author_update") return t.type === "author_update";
+    if (state.ticketFilter === "partner_inquiry") return t.type === "partner_inquiry";
+    return true;
+  });
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="empty-state">لا توجد تذاكر أو طلبات في هذا التصنيف حالياً.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map((t) => {
+    const tMeta = TICKET_TYPE_LABELS[t.type] || TICKET_TYPE_LABELS.support;
+    const sMeta = TICKET_STATUS_LABELS[t.status || "open"] || TICKET_STATUS_LABELS.open;
+    return `
+      <article class="ticket-row glass-panel">
+        <div class="ticket-row-main">
+          <div class="ticket-row-head">
+            <strong class="safe-text">${escapeHtml(t.subject || (t.authorName ? `تحديث بيانات: ${t.authorName}` : "تذكرة دعم"))}</strong>
+            <span class="pill-tag ${tMeta.cls}">${tMeta.text}</span>
+            <span class="pill-tag ${sMeta.cls}">${sMeta.text}</span>
+          </div>
+          <span class="field-hint safe-text">${escapeHtml(t.userName || "مستخدم")} (${escapeHtml(t.userEmail || "—")}) · ${escapeHtml(formatDateTimeAr(t.createdAt))}</span>
+          ${t.message ? `<p class="field-hint safe-text" style="color:var(--ink-primary);">${escapeHtml(String(t.message).slice(0, 140))}</p>` : ""}
+        </div>
+        ${t.photoUrl ? `<img src="${escapeHtml(t.photoUrl)}" class="ticket-preview-img" alt="">` : ""}
+        <div class="inline-actions">
+          <button type="button" class="btn btn-primary btn-xs" data-open-ticket="${escapeHtml(t.id)}">مراجعة والرد</button>
+        </div>
+      </article>`;
+  }).join("");
 }
 
 /* ==================== نهاية الجزء 1 من 2 (الصق الجزء 2 أسفل هذا السطر مباشرة) ==================== */
 /* ==========================================================================
-   لوحة تحكم منصة «ص» (saad-admin) — المحرك البرمجي المحدّث (الجزء 2 من 2)
+   لوحة تحكم منصة «ص» (saad-admin) — المحرك البرمجي v3.0 (الجزء 2 من 2)
    ========================================================================== */
 
 /* ==========================================================================
-   9. إدارة الشركاء والمكتبات والمناهج (فتح النافذة والحفظ والحذف)
+   11. إدارة الشركاء والمكتبات والمناهج بالفصول المرنة
    ========================================================================== */
 
 function togglePartnerModalFields() {
@@ -816,6 +1027,10 @@ function openPartnerModal(partnerId = null, defaults = {}) {
   $("p-is-saad").checked = p ? Boolean(p.isSaadOwned) : Boolean(defaults.isSaadOwned);
   $("p-country").value = p?.country || "";
   $("p-stage").value = p?.stage || "";
+  if ($("p-terms")) {
+    const termsArr = Array.isArray(p?.terms) ? p.terms : [];
+    $("p-terms").value = termsArr.length ? termsArr.join("، ") : (defaults.type === "curriculum" ? "الفصل الدراسي الأول، الفصل الدراسي الثاني" : "");
+  }
   $("p-bio").value = p?.bio || "";
   $("p-logo").value = p?.logoUrl || "";
   $("p-website").value = p?.websiteUrl || "";
@@ -842,12 +1057,15 @@ async function savePartnerForm(e) {
   const hostingExpiresAt = expStr ? Timestamp.fromDate(new Date(`${expStr}T23:59:59`)) : null;
   const apiKey = $("p-api-key").value.trim() || generateApiKey();
 
+  const rawTerms = ($("p-terms")?.value || "").split(/[،,]/).map((s) => s.trim()).filter(Boolean);
+
   const publicData = {
     name,
     type,
     isSaadOwned,
     country: type === "curriculum" ? $("p-country").value.trim() : "",
     stage: type === "curriculum" ? $("p-stage").value.trim() : "",
+    terms: type === "curriculum" ? rawTerms : [],
     bio: $("p-bio").value.trim(),
     logoUrl: $("p-logo").value.trim(),
     websiteUrl: $("p-website").value.trim(),
@@ -903,7 +1121,7 @@ async function savePartnerForm(e) {
 }
 
 /* ==========================================================================
-   10. إدارة كتالوج الكتب + الرفع المباشر والحذف الآمن عبر جسر Cloudflare R2
+   12. إدارة كتالوج الكتب + الرفع المباشر لـ R2 + الفصول الدراسية والمعاينة
    ========================================================================== */
 
 async function testBridgeConnection() {
@@ -922,11 +1140,16 @@ async function testBridgeConnection() {
     }
 
     if (data.r2Bound) {
-      if (statusEl) statusEl.textContent = "متصل بنجاح ✓ — الجسر السحابي وحاوية التخزين R2 (SAAD_BUCKET) يعملان.";
-      showToast("الجسر السحابي جاهز", "حاوية R2 مربوطة وتستقبل الرفع المباشر.", "success");
+      const extras = [
+        data.version ? `v${data.version}` : "",
+        data.podcastGateway ? "بودكاست ✓" : "",
+        data.smartLinks ? "روابط ذكية ✓" : ""
+      ].filter(Boolean).join(" · ");
+      if (statusEl) statusEl.textContent = `متصل بنجاح ✓ — خزنة R2 مربوطة (${extras || "جاهز"}).`;
+      showToast("الجسر السحابي جاهز", extras || "حاوية R2 مربوطة وتستقبل الرفع المباشر.", "success");
     } else {
       if (statusEl) statusEl.textContent = "الجسر يستجيب لكن المتغير SAAD_BUCKET غير مربوط بحاوية R2 بعد في إعدادات Cloudflare.";
-      showToast("تنبيه في الربط", "اربط المتغير SAAD_BUCKET بحاوية saad-vault في إعدادات Cloudflare.", "warning", 4800);
+      showToast("تنبيه في الربط", "اربط المتغير SAAD_BUCKET بحاوية التخزين في إعدادات Cloudflare.", "warning", 4800);
     }
   } catch (err) {
     if (statusEl) statusEl.textContent = `تعذّر الوصول إلى الجسر: ${err.message}`;
@@ -1000,7 +1223,7 @@ async function deleteBookFileFromBridge(r2Key) {
       headers: { Authorization: `Bearer ${token}` }
     });
   } catch {
-    // لا نمنع حذف سجل الكتاب إن تعذّر حذف الملف السحابي مؤقتاً
+    // لا نمنع حذف السجل إن تعذّر حذف الملف السحابي مؤقتاً
   }
 }
 
@@ -1031,6 +1254,21 @@ function populatePartnerSelects() {
   if ($("cp-partner-id")) $("cp-partner-id").innerHTML = optsGeneral;
 }
 
+function syncBookModalTermOptions() {
+  const partnerId = $("b-partner")?.value || "";
+  const partner = getPartnerById(partnerId);
+  const isCurr = partner?.type === "curriculum";
+  $("b-term-wrap")?.classList.toggle("hidden", !isCurr);
+
+  const dl = $("b-term-options");
+  if (dl && isCurr) {
+    const terms = Array.isArray(partner.terms) && partner.terms.length
+      ? partner.terms
+      : ["الفصل الدراسي الأول", "الفصل الدراسي الثاني", "الملازم والمراجعات"];
+    dl.innerHTML = terms.map((t) => `<option value="${escapeHtml(t)}"></option>`).join("");
+  }
+}
+
 function renderBooksAdmin() {
   const listEl = $("books-admin-list");
   if (!listEl) return;
@@ -1041,7 +1279,7 @@ function renderBooksAdmin() {
   const filtered = state.books.filter((b) => {
     if (partnerFilter !== "all" && b.partnerId !== partnerFilter) return false;
     if (q) {
-      const hay = `${b.title || ""} ${b.authorName || ""} ${b.category || ""}`.toLowerCase();
+      const hay = `${b.title || ""} ${b.authorName || ""} ${b.category || ""} ${b.term || ""}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -1067,8 +1305,9 @@ function renderBooksAdmin() {
           <div class="inline-actions" style="gap:5px;">
             <span class="pill-tag pill-neutral">${escapeHtml(String(b.format || "pdf").toUpperCase())}</span>
             ${isProtectedVault ? `<span class="pill-tag pill-accent">خزنة محمية</span>` : ""}
-            ${isCurr ? `<span class="pill-tag pill-info">منهج دراسي</span>` : ""}
-            ${b.freeRead ? `<span class="pill-tag pill-ok">مجاني</span>` : ""}
+            ${isCurr ? `<span class="pill-tag pill-info">${escapeHtml(b.term || "منهج دراسي")}</span>` : ""}
+            ${b.freeRead ? `<span class="pill-tag pill-ok">مجاني</span>` : `<span class="pill-tag pill-accent">Pro</span>`}
+            ${!b.freeRead && !isCurr && Number(b.previewPercent) > 0 ? `<span class="pill-tag pill-neutral">معاينة ${b.previewPercent}%</span>` : ""}
             ${b.kidsFriendly ? `<span class="pill-tag pill-accent">أطفال</span>` : ""}
             ${b.published === false ? `<span class="pill-tag pill-warn">مسودة</span>` : ""}
             ${b.avgRating ? `<span class="pill-tag pill-neutral">★ ${Number(b.avgRating).toFixed(1)}</span>` : ""}
@@ -1094,6 +1333,7 @@ function openBookModal(bookId = null, presetPartnerId = null) {
   $("b-partner").value = b?.partnerId || presetPartnerId || state.partners[0].id;
   $("b-category").value = b?.category || "";
   $("b-format").value = b?.format || "pdf";
+  if ($("b-term")) $("b-term").value = b?.term || "";
   $("b-file-url").value = b?.fileUrl || "";
   $("b-external-id").value = b?.externalId || "";
   $("b-cover-url").value = b?.coverUrl || "";
@@ -1101,6 +1341,10 @@ function openBookModal(bookId = null, presetPartnerId = null) {
   $("b-free").checked = Boolean(b?.freeRead);
   $("b-kids").checked = Boolean(b?.kidsFriendly);
   $("b-published").checked = b ? b.published !== false : true;
+  if ($("b-preview-enabled")) $("b-preview-enabled").checked = b ? b.previewEnabled !== false : true;
+  if ($("b-preview-pct")) $("b-preview-pct").value = b?.previewPercent ?? "";
+
+  syncBookModalTermOptions();
 
   const statusEl = $("b-upload-status");
   if (statusEl) {
@@ -1122,12 +1366,15 @@ async function saveBookForm(e) {
   const partner = getPartnerById(partnerId);
   const isCurriculum = partner?.type === "curriculum";
   const isInternal = Boolean(partner?.isSaadOwned || isCurriculum);
+  const rawPrevPct = $("b-preview-pct")?.value.trim();
+  const previewPercent = rawPrevPct !== "" && rawPrevPct !== undefined ? Math.min(35, Math.max(0, Number(rawPrevPct) || 0)) : null;
 
   const payload = {
     title,
     authorName: $("b-author").value.trim(),
     partnerId,
     isCurriculum,
+    term: isCurriculum ? ($("b-term")?.value.trim() || "") : "",
     category: $("b-category").value.trim(),
     format: $("b-format").value || "pdf",
     fileUrl: $("b-file-url").value.trim(),
@@ -1137,12 +1384,13 @@ async function saveBookForm(e) {
     freeRead: isCurriculum ? true : $("b-free").checked,
     kidsFriendly: $("b-kids").checked,
     published: $("b-published").checked,
+    previewEnabled: $("b-preview-enabled") ? $("b-preview-enabled").checked : true,
+    previewPercent,
     trashed: false,
     updatedAt: serverTimestamp()
   };
 
   try {
-    // التأكد من ربط المكتبات التابعة لـ ص والمناهج برابط الجسر السحابي تلقائياً
     if (isInternal && partner && !partner.bridgeUrl) {
       await setDoc(doc(db, "partners", partner.id), {
         bridgeUrl: getSaadBridgeUrl(),
@@ -1173,7 +1421,182 @@ async function saveBookForm(e) {
 }
 
 /* ==========================================================================
-   11. الاشتراكات وأكواد التفعيل والمسابقات
+   13. إدارة المؤلفين وتذاكر الدعم وتطبيق تحديثات الكتّاب
+   ========================================================================== */
+
+function openAuthorModal(authorId = "", presetName = "") {
+  const existing = authorId
+    ? state.authors.find((a) => a.id === authorId)
+    : (presetName ? state.authors.find((a) => normalizeNameKey(a.name) === normalizeNameKey(presetName)) : null);
+
+  $("modal-author-title").textContent = existing ? `تعديل المؤلف: ${existing.name}` : (presetName ? `تخصيص صفحة: ${presetName}` : "إضافة مؤلف جديد");
+  $("a-id").value = existing?.id || "";
+  $("a-name").value = existing?.name || presetName || "";
+  $("a-photo").value = existing?.photoUrl || "";
+  $("a-bio").value = existing?.bio || "";
+  $("a-social").value = existing?.socialUrl || "";
+  $("a-verified").checked = Boolean(existing?.verified);
+  openModal("modal-author");
+}
+
+async function saveAuthorForm(e) {
+  e.preventDefault();
+  const id = $("a-id").value.trim();
+  const name = $("a-name").value.trim();
+  if (!name) return;
+
+  const payload = {
+    name,
+    nameKey: normalizeNameKey(name),
+    photoUrl: $("a-photo").value.trim(),
+    bio: $("a-bio").value.trim(),
+    socialUrl: $("a-social").value.trim(),
+    verified: $("a-verified").checked,
+    updatedAt: serverTimestamp()
+  };
+
+  try {
+    if (id) {
+      await setDoc(doc(db, "authors", id), payload, { merge: true });
+    } else {
+      const dup = state.authors.find((a) => normalizeNameKey(a.name) === payload.nameKey);
+      if (dup) {
+        await setDoc(doc(db, "authors", dup.id), payload, { merge: true });
+      } else {
+        await addDoc(collection(db, "authors"), { ...payload, createdAt: serverTimestamp() });
+      }
+    }
+    closeAllModals();
+    await loadAllAdminData();
+    showToast("تم حفظ بيانات المؤلف", `«${name}» محدّث الآن في تطبيق ص.`, "success");
+  } catch (err) {
+    showToast("تعذّر الحفظ", err.message, "error");
+  }
+}
+
+async function importAuthorsFromBooks() {
+  const unsaved = getMergedAuthorsList().filter((a) => !a.saved && a.name);
+  if (!unsaved.length) {
+    return showToast("كل المؤلفين مسجلون بالفعل", "لا توجد أسماء جديدة لاستيرادها من الكتب.", "info");
+  }
+
+  try {
+    await Promise.all(unsaved.map((a) =>
+      addDoc(collection(db, "authors"), {
+        name: a.name,
+        nameKey: normalizeNameKey(a.name),
+        photoUrl: "",
+        bio: "",
+        socialUrl: "",
+        verified: false,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      })
+    ));
+    await loadAllAdminData();
+    showToast("تم الاستيراد بنجاح", `أُضيف ${unsaved.length} مؤلف من كتالوج الكتب بأيقونة افتراضية.`, "success");
+  } catch (err) {
+    showToast("تعذّر الاستيراد", err.message, "error");
+  }
+}
+
+function openTicketModal(ticketId) {
+  const t = state.tickets.find((x) => x.id === ticketId);
+  if (!t) return;
+
+  $("tk-id").value = t.id;
+  $("tk-status").value = t.status || "open";
+  $("tk-reply").value = t.adminReply || "";
+
+  const tMeta = TICKET_TYPE_LABELS[t.type] || TICKET_TYPE_LABELS.support;
+  $("tk-detail-box").innerHTML = `
+    <div class="inline-actions" style="margin-bottom:8px;">
+      <span class="pill-tag ${tMeta.cls}">${tMeta.text}</span>
+      <span class="field-hint">${escapeHtml(formatDateTimeAr(t.createdAt))}</span>
+    </div>
+    <strong>${escapeHtml(t.subject || (t.authorName ? `طلب تحديث بيانات كاتب: ${t.authorName}` : "تذكرة دعم"))}</strong><br>
+    المرسل: <strong>${escapeHtml(t.userName || "مستخدم")}</strong> (<span dir="ltr">${escapeHtml(t.userEmail || "—")}</span>)
+    ${t.contact ? `<br>وسيلة التواصل: <span dir="ltr">${escapeHtml(t.contact)}</span>` : ""}
+    ${t.authorName ? `<br>اسم المؤلف المطلوب تحديثه: <strong>${escapeHtml(t.authorName)}</strong>` : ""}
+    ${t.bio ? `<br>النبذة المقترحة: ${escapeHtml(t.bio)}` : ""}
+    ${t.socialUrl ? `<br>الرابط المقترح: <a href="${escapeHtml(t.socialUrl)}" target="_blank" rel="noopener" dir="ltr" style="color:var(--brand);text-decoration:underline;">${escapeHtml(t.socialUrl)}</a>` : ""}
+    ${t.photoUrl ? `<div style="margin-top:10px;display:flex;align-items:center;gap:10px;"><img src="${escapeHtml(t.photoUrl)}" class="ticket-preview-img" alt=""><span class="field-hint">الصورة المرفقة بالطلب</span></div>` : ""}
+    ${t.message ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle);white-space:pre-wrap;">${escapeHtml(t.message)}</div>` : ""}
+  `;
+
+  const canApplyAuthor = t.type === "author_update" && Boolean(String(t.authorName || "").trim());
+  $("tk-author-apply-bar")?.classList.toggle("hidden", !canApplyAuthor);
+  openModal("modal-ticket");
+}
+
+async function applyAuthorUpdateFromTicket() {
+  const id = $("tk-id").value.trim();
+  const t = state.tickets.find((x) => x.id === id);
+  if (!t || !t.authorName) return;
+
+  const name = String(t.authorName).trim();
+  const nameKey = normalizeNameKey(name);
+  const existing = state.authors.find((a) => normalizeNameKey(a.name) === nameKey);
+
+  const authorPayload = {
+    name,
+    nameKey,
+    ...(t.photoUrl ? { photoUrl: t.photoUrl } : {}),
+    ...(t.bio ? { bio: t.bio } : {}),
+    ...(t.socialUrl ? { socialUrl: t.socialUrl } : {}),
+    verified: true,
+    updatedAt: serverTimestamp()
+  };
+
+  try {
+    if (existing) {
+      await setDoc(doc(db, "authors", existing.id), authorPayload, { merge: true });
+    } else {
+      await addDoc(collection(db, "authors"), {
+        photoUrl: "",
+        bio: "",
+        socialUrl: "",
+        ...authorPayload,
+        createdAt: serverTimestamp()
+      });
+    }
+
+    const reply = $("tk-reply").value.trim() || `تم اعتماد وتحديث بيانات صفحة المؤلف «${name}» في تطبيق ص بنجاح.`;
+    await updateDoc(doc(db, "supportTickets", t.id), {
+      status: "resolved",
+      adminReply: reply,
+      updatedAt: serverTimestamp()
+    });
+
+    closeAllModals();
+    await loadAllAdminData();
+    showToast("تم التحديث والاعتماد ✓", `تحدّثت صفحة المؤلف «${name}» وأُغلقت التذكرة.`, "success");
+  } catch (err) {
+    showToast("تعذّر التطبيق", err.message, "error");
+  }
+}
+
+async function saveTicketReplyForm(e) {
+  e.preventDefault();
+  const id = $("tk-id").value.trim();
+  if (!id) return;
+
+  try {
+    await updateDoc(doc(db, "supportTickets", id), {
+      status: $("tk-status").value || "resolved",
+      adminReply: $("tk-reply").value.trim(),
+      updatedAt: serverTimestamp()
+    });
+    closeAllModals();
+    await loadAllAdminData();
+    showToast("تم حفظ الرد", "سيظهر ردّك للمستخدم داخل مركز الدعم في التطبيق.", "success");
+  } catch (err) {
+    showToast("تعذّر الحفظ", err.message, "error");
+  }
+}
+
+/* ==========================================================================
+   14. الاشتراكات وأكواد التفعيل والمسابقات
    ========================================================================== */
 
 function renderSubscriptionsAndCoupons() {
@@ -1183,7 +1606,7 @@ function renderSubscriptionsAndCoupons() {
   if (subsEl) {
     subsEl.innerHTML = state.subscriptions.length
       ? state.subscriptions.map((s) => {
-          const pName = s.scope === "all" ? "اشتراك موحد (الكل)" : (getPartnerById(s.partnerId)?.name || s.partnerId || "شريك");
+          const pName = s.scope === "all" ? "اشتراك موحد (الكل · ص Pro)" : (getPartnerById(s.partnerId)?.name || s.partnerId || "شريك");
           const expired = !s.lifetime && toMs(s.expiresAt) > 0 && toMs(s.expiresAt) < now;
           const active = s.active !== false && !expired;
           return `
@@ -1263,7 +1686,7 @@ async function handleGrantSubscription(e) {
     $("form-grant-sub").reset();
     $("sub-partner-field")?.classList.remove("hidden");
     await loadAllAdminData();
-    showToast("تم تفعيل الاشتراك", `أصبح الحساب ${email} نشطاً فوراً في تطبيق ص.`, "success");
+    showToast("تم تفعيل الاشتراك", `أصبح الحساب ${email} نشطاً فوراً بشارة Pro في تطبيق ص.`, "success");
   } catch (err) {
     showToast("تعذّر حفظ الاشتراك", err.message, "error");
   }
@@ -1303,7 +1726,7 @@ async function handleCreateCoupon(e) {
 }
 
 /* ==========================================================================
-   12. هوية التطبيق والجسر السحابي + الحسابات الاحتياطية + دليل الربط
+   15. هوية التطبيق، التوزيع، قفل المتصفح، سياسة الشركاء، والحسابات الاحتياطية
    ========================================================================== */
 
 function populateBrandingForm() {
@@ -1313,9 +1736,19 @@ function populateBrandingForm() {
 
   $("set-app-name").value = s.appName || "ص";
   $("set-default-devices").value = Number(s.defaultMaxDevices) || 5;
+  if ($("set-default-preview-pct")) $("set-default-preview-pct").value = s.defaultPreviewPercent ?? 10;
   if ($("set-saad-bridge-url")) $("set-saad-bridge-url").value = s.saadBridgeUrl || DEFAULT_SAAD_BRIDGE_URL;
   $("set-logo-url").value = s.logoUrl || "";
   $("set-icon-url").value = s.iconUrl || "";
+
+  if ($("set-app-only-mode")) $("set-app-only-mode").checked = s.appOnlyMode === true;
+  if ($("set-app-download-url")) $("set-app-download-url").value = s.appDownloadUrl || "";
+  if ($("set-telegram-url")) $("set-telegram-url").value = s.telegramUrl || soc.telegram || "";
+  if ($("set-support-whatsapp")) $("set-support-whatsapp").value = s.supportWhatsapp || "";
+  if ($("set-support-email")) $("set-support-email").value = s.supportEmail || "";
+  if ($("set-web-app-url")) $("set-web-app-url").value = s.webAppUrl || "";
+  if ($("set-android-pkg")) $("set-android-pkg").value = s.androidPackageName || DEFAULT_ANDROID_PACKAGE;
+  if ($("set-android-sha256")) $("set-android-sha256").value = s.androidSha256 || "";
 
   $("col-brand").value = t.brand;
   $("col-accent").value = t.accent;
@@ -1334,20 +1767,36 @@ function populateBrandingForm() {
   $("soc-instagram").value = soc.instagram || "";
   $("soc-facebook").value = soc.facebook || "";
   $("soc-tiktok").value = soc.tiktok || "";
-  $("soc-telegram").value = soc.telegram || "";
+  $("soc-telegram").value = soc.telegram || s.telegramUrl || "";
   $("soc-youtube").value = soc.youtube || "";
+
+  if ($("set-partners-policy")) {
+    $("set-partners-policy").value = String(s.partnersPolicy || "").trim() || DEFAULT_PARTNERS_POLICY;
+  }
+  const policyLink = `${getSaadBridgeUrl()}/go/partners-policy`;
+  if ($("btn-preview-policy-link")) $("btn-preview-policy-link").href = policyLink;
 }
 
 async function saveBrandingForm(e) {
   e.preventDefault();
   const bridgeUrl = ($("set-saad-bridge-url")?.value || "").trim().replace(/\/+$/, "") || DEFAULT_SAAD_BRIDGE_URL;
+  const telegramUrl = ($("set-telegram-url")?.value || "").trim();
 
   const payload = {
     appName: $("set-app-name").value.trim() || "ص",
     defaultMaxDevices: Math.max(1, Number($("set-default-devices").value) || 5),
+    defaultPreviewPercent: Math.min(35, Math.max(0, Number($("set-default-preview-pct")?.value ?? 10) || 0)),
     saadBridgeUrl: bridgeUrl,
     logoUrl: $("set-logo-url").value.trim(),
     iconUrl: $("set-icon-url").value.trim(),
+    appOnlyMode: Boolean($("set-app-only-mode")?.checked),
+    appDownloadUrl: ($("set-app-download-url")?.value || "").trim(),
+    telegramUrl,
+    supportWhatsapp: ($("set-support-whatsapp")?.value || "").trim(),
+    supportEmail: ($("set-support-email")?.value || "").trim(),
+    webAppUrl: ($("set-web-app-url")?.value || "").trim().replace(/\/+$/, ""),
+    androidPackageName: ($("set-android-pkg")?.value || "").trim() || DEFAULT_ANDROID_PACKAGE,
+    androidSha256: ($("set-android-sha256")?.value || "").trim(),
     theme: {
       brand: $("col-brand").value,
       accent: $("col-accent").value,
@@ -1366,7 +1815,7 @@ async function saveBrandingForm(e) {
       instagram: $("soc-instagram").value.trim(),
       facebook: $("soc-facebook").value.trim(),
       tiktok: $("soc-tiktok").value.trim(),
-      telegram: $("soc-telegram").value.trim(),
+      telegram: $("soc-telegram").value.trim() || telegramUrl,
       youtube: $("soc-youtube").value.trim()
     },
     updatedAt: serverTimestamp()
@@ -1376,7 +1825,6 @@ async function saveBrandingForm(e) {
     await setDoc(doc(db, "settings", "app"), payload, { merge: true });
     state.appSettings = { ...state.appSettings, ...payload };
 
-    // تحديث رابط الجسر تلقائياً لكل المكتبات التابعة لـ ص والمناهج الدراسية
     const internalPartners = state.partners.filter(
       (p) => (p.isSaadOwned || p.type === "curriculum") && p.bridgeUrl !== bridgeUrl
     );
@@ -1384,8 +1832,26 @@ async function saveBrandingForm(e) {
       setDoc(doc(db, "partners", p.id), { bridgeUrl, updatedAt: serverTimestamp() }, { merge: true }).catch(() => {})
     ));
 
+    renderOverview();
     populateGuideTemplates();
-    showToast("تم حفظ هوية التطبيق والجسر", "تُحدّث الإعدادات فوراً داخل تطبيق ص.", "success");
+    if ($("btn-preview-policy-link")) $("btn-preview-policy-link").href = `${getSaadBridgeUrl()}/go/partners-policy`;
+    showToast("تم حفظ إعدادات التطبيق والجسر", "تُطبّق الإعدادات فوراً في تطبيق ص والجسر السحابي.", "success");
+  } catch (err) {
+    showToast("تعذّر الحفظ", err.message, "error");
+  }
+}
+
+async function savePartnersPolicyForm(e) {
+  e.preventDefault();
+  const text = ($("set-partners-policy")?.value || "").trim();
+  if (!text) return showToast("النص فارغ", "أدخل نص سياسة الشركاء أولاً.", "warning");
+  try {
+    await setDoc(doc(db, "settings", "app"), {
+      partnersPolicy: text,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    state.appSettings.partnersPolicy = text;
+    showToast("تم حفظ سياسة الشركاء", "تحدّثت فوراً في التطبيق وعلى صفحة الرابط العام.", "success");
   } catch (err) {
     showToast("تعذّر الحفظ", err.message, "error");
   }
@@ -1441,15 +1907,17 @@ async function handleAddBackupAdmin(e) {
 
 function populateGuideTemplates() {
   const appName = state.appSettings.appName || "ص";
+  const policyLink = `${getSaadBridgeUrl()}/go/partners-policy`;
   const invite = [
     `السلام عليكم ورحمة الله،`,
-    `يسعدنا دعوتكم للانضمام إلى منصة القراءة الرقمية المستقلة «${appName}»؛ لنوفّر لقرّائكم تجربة قراءة سريعة ونظيفة لملفات EPUB و PDF مع دعم القراءة بدون إنترنت والتقييمات والمتابعة الفورية لإصداراتكم.`,
+    `يسعدنا دعوتكم للانضمام إلى منصة القراءة الرقمية المستقلة «${appName}»؛ لنوفّر لقرّائكم تجربة قراءة آمنة ومحمية لملفات EPUB و PDF مع دعم القراءة بدون إنترنت والتقييمات وصفحات المؤلفين والمتابعة الفورية لإصداراتكم.`,
     ``,
     `آلية الربط الأوتوماتيكي معنا بسيطة بالكامل:`,
     `1) تزودوننا باسم دار النشر/المكتبة وشعار مربع (1:1) ونبذة قصيرة ورابط موقعكم.`,
     `2) نُرسل لكم فوراً مفتاح API خاصاً بكم مع كود الربط الجاهز؛ وبمجرد وضعه في موقعكم تظهر رواياتكم وتتحدث وتُحذف في تطبيق «${appName}» لحظياً دون أي تدخل يدوي.`,
     ``,
-    `ملاحظة: يلتزم تطبيق «${appName}» بسياسة فك ارتباط عادلة تحفظ وصول المشتركين الحاليين حتى نهاية مدة اشتراكهم.`
+    `📄 للاطلاع على سياسة الشركاء والاستضافة الكاملة:`,
+    policyLink
   ].join("\n");
 
   if ($("guide-invite-template")) $("guide-invite-template").textContent = invite;
@@ -1462,12 +1930,14 @@ function renderAll() {
   renderPartners();
   renderCurricula();
   renderBooksAdmin();
+  renderAuthorsAdmin();
+  renderSupportTickets();
   renderSubscriptionsAndCoupons();
   renderBackupAdmins();
 }
 
 /* ==========================================================================
-   13. ربط كافة الأحداث والتفاعلات
+   16. ربط كافة الأحداث والتفاعلات
    ========================================================================== */
 
 function bindEvents() {
@@ -1505,6 +1975,19 @@ function bindEvents() {
   });
 
   // مفاتيح التحكم السريع في نظرة عامة
+  $("quick-toggle-app-only")?.addEventListener("change", async (e) => {
+    const enabled = e.target.checked;
+    await setDoc(doc(db, "settings", "app"), { appOnlyMode: enabled, updatedAt: serverTimestamp() }, { merge: true });
+    state.appSettings.appOnlyMode = enabled;
+    if ($("set-app-only-mode")) $("set-app-only-mode").checked = enabled;
+    showToast(
+      enabled ? "تم قفل المتصفح (تطبيق الأندرويد فقط)" : "تم فتح وضع التجربة على المتصفح",
+      enabled ? "لن يظهر للزوار على المتصفح إلا صفحة تحميل التطبيق." : "يمكنك الآن اختبار التطبيق مباشرة على رابط الويب.",
+      "info",
+      3200
+    );
+  });
+
   $("quick-toggle-curricula")?.addEventListener("change", async (e) => {
     const enabled = e.target.checked;
     await setDoc(doc(db, "settings", "app"), { curriculaEnabled: enabled, updatedAt: serverTimestamp() }, { merge: true });
@@ -1517,6 +2000,13 @@ function bindEvents() {
     await setDoc(doc(db, "settings", "app"), { unifiedEnabled: enabled, updatedAt: serverTimestamp() }, { merge: true });
     state.appSettings.unifiedEnabled = enabled;
     showToast(enabled ? "تم تفعيل الاشتراك الموحد" : "تم إيقاف الاشتراك الموحد", "", "info", 2200);
+  });
+
+  $("quick-toggle-partners-portal")?.addEventListener("change", async (e) => {
+    const enabled = e.target.checked;
+    await setDoc(doc(db, "settings", "app"), { partnersPortalEnabled: enabled, updatedAt: serverTimestamp() }, { merge: true });
+    state.appSettings.partnersPortalEnabled = enabled;
+    showToast(enabled ? "تم إظهار بوابة الشركاء في التطبيق" : "تم إخفاء بوابة الشركاء من التطبيق", "", "info", 2200);
   });
 
   // الشركاء والمكتبات والمناهج
@@ -1541,6 +2031,7 @@ function bindEvents() {
   $("btn-open-add-book")?.addEventListener("click", () => openBookModal(null));
   $("books-search-input")?.addEventListener("input", renderBooksAdmin);
   $("books-partner-filter")?.addEventListener("change", renderBooksAdmin);
+  $("b-partner")?.addEventListener("change", syncBookModalTermOptions);
   $("form-book")?.addEventListener("submit", saveBookForm);
 
   $("btn-upload-book-file")?.addEventListener("click", () => $("input-book-file-upload")?.click());
@@ -1548,6 +2039,30 @@ function bindEvents() {
     const file = e.target.files?.[0];
     if (file) await uploadBookFileToBridge(file);
     e.target.value = "";
+  });
+
+  // المؤلفون
+  $("authors-search-input")?.addEventListener("input", renderAuthorsAdmin);
+  $("btn-sync-authors-from-books")?.addEventListener("click", importAuthorsFromBooks);
+  $("btn-add-author")?.addEventListener("click", () => openAuthorModal("", ""));
+  $("btn-clear-author-photo")?.addEventListener("click", () => { $("a-photo").value = ""; });
+  $("form-author")?.addEventListener("submit", saveAuthorForm);
+
+  // الدعم وطلبات الكتّاب
+  $$("[data-tkfilter]").forEach((btn) => {
+    btn.addEventListener("click", () => { state.ticketFilter = btn.dataset.tkfilter; renderSupportTickets(); });
+  });
+  $("btn-tk-apply-author")?.addEventListener("click", applyAuthorUpdateFromTicket);
+  $("form-ticket-reply")?.addEventListener("submit", saveTicketReplyForm);
+  $("btn-del-ticket")?.addEventListener("click", () => {
+    const id = $("tk-id").value.trim();
+    if (!id) return;
+    askConfirm("حذف التذكرة", "هل تريد حذف هذه التذكرة نهائياً؟", async () => {
+      await deleteDoc(doc(db, "supportTickets", id));
+      closeAllModals();
+      await loadAllAdminData();
+      showToast("تم حذف التذكرة", "", "info");
+    });
   });
 
   // الاشتراكات والأكواد
@@ -1560,8 +2075,11 @@ function bindEvents() {
   $("form-grant-sub")?.addEventListener("submit", handleGrantSubscription);
   $("form-create-coupon")?.addEventListener("submit", handleCreateCoupon);
 
-  // الهوية والجسر السحابي والألوان
+  // الهوية والجسر السحابي وسياسة الشركاء والألوان
   $("btn-test-bridge")?.addEventListener("click", testBridgeConnection);
+  $("btn-copy-app-smart-link")?.addEventListener("click", () => {
+    copyToClipboard(`${getSaadBridgeUrl()}/go/app`, "تم نسخ رابط مشاركة تطبيق ص الذكي");
+  });
   $("col-glass-alpha")?.addEventListener("input", (e) => {
     $("val-glass-alpha").textContent = `${e.target.value}%`;
   });
@@ -1571,6 +2089,15 @@ function bindEvents() {
     showToast("تمت استعادة ألوان ص الافتراضية", "اضغط «حفظ كافة الإعدادات» لتطبيقها.", "info");
   });
   $("form-branding")?.addEventListener("submit", saveBrandingForm);
+
+  $("form-partners-policy")?.addEventListener("submit", savePartnersPolicyForm);
+  $("btn-reset-policy")?.addEventListener("click", () => {
+    if ($("set-partners-policy")) $("set-partners-policy").value = DEFAULT_PARTNERS_POLICY;
+    showToast("تمت استعادة الصياغة الافتراضية", "اضغط «حفظ سياسة الشركاء» لاعتمادها.", "info");
+  });
+  $("btn-copy-policy-link")?.addEventListener("click", () => {
+    copyToClipboard(`${getSaadBridgeUrl()}/go/partners-policy`, "تم نسخ رابط سياسة الشركاء");
+  });
 
   // رفع وضغط الصور
   const bindImageUpload = (btnId, inputId, targetInputId, w, h, square) => {
@@ -1592,6 +2119,7 @@ function bindEvents() {
   bindImageUpload("btn-upload-app-icon", "input-icon-upload", "set-icon-url", 256, 256, true);
   bindImageUpload("btn-upload-partner-logo", "input-partner-logo-upload", "p-logo", 200, 200, true);
   bindImageUpload("btn-upload-book-cover", "input-book-cover-upload", "b-cover-url", 320, 460, false);
+  bindImageUpload("btn-upload-author-photo", "input-author-photo-upload", "a-photo", 240, 240, true);
 
   // الحسابات الاحتياطية ودليل الربط
   $("form-add-backup-admin")?.addEventListener("submit", handleAddBackupAdmin);
@@ -1611,7 +2139,7 @@ function bindEvents() {
   // تفويض النقرات الموحّد
   document.addEventListener("click", async (e) => {
     const el = e.target.closest(
-      "[data-copy-partner-key],[data-copy-partner-guide],[data-quick-add-book-for],[data-edit-partner],[data-del-partner],[data-edit-book],[data-del-book],[data-toggle-sub],[data-del-sub],[data-copy-coupon],[data-toggle-coupon],[data-del-coupon],[data-del-backup-admin]"
+      "[data-copy-partner-key],[data-copy-partner-guide],[data-quick-add-book-for],[data-edit-partner],[data-del-partner],[data-edit-book],[data-del-book],[data-edit-author-name],[data-copy-author-link],[data-del-author],[data-open-ticket],[data-toggle-sub],[data-del-sub],[data-copy-coupon],[data-toggle-coupon],[data-del-coupon],[data-del-backup-admin]"
     );
     if (!el) return;
 
@@ -1660,6 +2188,27 @@ function bindEvents() {
         showToast("تم حذف الكتاب", "", "info");
       });
     }
+
+    if (el.dataset.editAuthorName) {
+      return openAuthorModal(el.dataset.editAuthorId || "", el.dataset.editAuthorName);
+    }
+
+    if (el.dataset.copyAuthorLink) {
+      const link = `${getSaadBridgeUrl()}/go/author/${encodeURIComponent(el.dataset.copyAuthorLink)}`;
+      return copyToClipboard(link, `تم نسخ رابط صفحة «${el.dataset.copyAuthorLink}»`);
+    }
+
+    if (el.dataset.delAuthor) {
+      const a = state.authors.find((x) => x.id === el.dataset.delAuthor);
+      if (!a) return;
+      return askConfirm("حذف بيانات المؤلف المخصصة", `سيعود المؤلف «${a.name}» إلى الأيقونة الافتراضية تلقائياً ما دامت له كتب.`, async () => {
+        await deleteDoc(doc(db, "authors", a.id));
+        await loadAllAdminData();
+        showToast("تم الحذف", "", "info");
+      });
+    }
+
+    if (el.dataset.openTicket) return openTicketModal(el.dataset.openTicket);
 
     if (el.dataset.toggleSub) {
       const s = state.subscriptions.find((x) => x.id === el.dataset.toggleSub);
@@ -1713,7 +2262,7 @@ function bindEvents() {
 }
 
 /* ==========================================================================
-   14. التشغيل (Bootstrap)
+   17. التشغيل (Bootstrap)
    ========================================================================== */
 
 bindEvents();
