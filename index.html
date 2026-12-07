@@ -16,7 +16,7 @@
 </head>
 <body>
 
-  <!-- الخلفية الزجاجية الحية -->
+  <!-- الخلفية الزجاجية -->
   <div class="ambient-canvas" aria-hidden="true">
     <span class="ambient-orb orb-1"></span>
     <span class="ambient-orb orb-2"></span>
@@ -27,7 +27,7 @@
   <!-- حاوية الإشعارات العائمة -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <!-- مدخلات خفية لرفع الصور وملفات الكتب مباشرة إلى الجسر السحابي -->
+  <!-- مدخلات خفية لرفع الملفات والصور -->
   <input type="file" id="input-logo-upload" accept="image/*" hidden>
   <input type="file" id="input-icon-upload" accept="image/*" hidden>
   <input type="file" id="input-partner-logo-upload" accept="image/*" hidden>
@@ -36,14 +36,14 @@
   <input type="file" id="input-book-file-upload" accept=".pdf,.epub,application/pdf,application/epub+zip" hidden>
 
   <!-- ================================================================== -->
-  <!-- 1. بوابة الدخول الإداري (المالك الأساسي + الحسابات الاحتياطية)     -->
+  <!-- 1. بوابة الدخول الإداري                                            -->
   <!-- ================================================================== -->
   <section id="admin-auth-gate" class="auth-gate">
     <div class="auth-card glass-panel glass-strong">
       <div class="auth-mark">ص</div>
       <h1>لوحة تحكم منصة «ص»</h1>
       <p id="auth-gate-msg" class="field-hint">
-        دخول حصري لإدارة تطبيق «ص»، مكتبات ص، الشركاء، المناهج الدراسية، المؤلفين، الدعم، وأكواد التفعيل.
+        دخول محصور لإدارة المنصة الجامعة، الشركاء المستضافين، المحاسبة، التوثيق، التغريدات، الإشعارات، وتطبيقات ص.
       </p>
       <button type="button" id="btn-admin-google-login" class="btn btn-primary btn-lg btn-block">
         <span class="ms-icon">login</span>
@@ -65,12 +65,12 @@
   <!-- ================================================================== -->
   <div id="admin-shell" class="admin-shell hidden">
 
-    <!-- الشريط الجانبي (يتحول لقائمة سحب في الجوال) -->
+    <!-- الشريط الجانبي -->
     <aside id="admin-sidebar" class="admin-sidebar glass-panel glass-strong">
       <div class="sidebar-brand">
         <span class="sidebar-mark">ص</span>
         <div class="sidebar-brand-copy">
-          <strong>لوحة تحكم ص</strong>
+          <strong>إدارة منصة ص</strong>
           <span id="sidebar-role-badge" class="pill-tag pill-accent">المالك الأساسي</span>
         </div>
         <button type="button" id="btn-close-sidebar" class="icon-btn icon-btn-sm mobile-only" aria-label="إغلاق">
@@ -86,7 +86,7 @@
         </button>
         <button type="button" class="nav-item" data-tab="partners">
           <span class="ms-icon">handshake</span>
-          <span>الشركاء ومكتبات «ص»</span>
+          <span>الشركاء والمحاسبة</span>
         </button>
         <button type="button" class="nav-item" data-tab="curricula">
           <span class="ms-icon">school</span>
@@ -97,29 +97,30 @@
           <span>كتالوج الكتب</span>
         </button>
         <button type="button" class="nav-item" data-tab="authors">
-          <span class="ms-icon">history_edu</span>
-          <span>المؤلفون</span>
+          <span class="ms-icon">verified</span>
+          <span>المؤلفون والتوثيق</span>
+          <span id="nav-verify-badge" class="mini-badge badge-warn hidden">0</span>
         </button>
-        <button type="button" class="nav-item" data-tab="support">
-          <span class="ms-icon">support_agent</span>
-          <span>الدعم وطلبات الكتّاب</span>
-          <span id="nav-support-badge" class="mini-badge badge-warn hidden">0</span>
+        <button type="button" class="nav-item" data-tab="moderation">
+          <span class="ms-icon">gavel</span>
+          <span>التغريدات والرقابة والدعم</span>
+          <span id="nav-mod-badge" class="mini-badge badge-warn hidden">0</span>
         </button>
         <button type="button" class="nav-item" data-tab="subscriptions">
           <span class="ms-icon">card_membership</span>
-          <span>الاشتراكات وأكواد الهدايا</span>
+          <span>الاشتراكات والفوترة</span>
+        </button>
+        <button type="button" class="nav-item" data-tab="notifications">
+          <span class="ms-icon">notifications_active</span>
+          <span>الإشعارات الفورية</span>
         </button>
         <button type="button" class="nav-item" data-tab="branding">
-          <span class="ms-icon">palette</span>
-          <span>التطبيق، القفل، والجسر</span>
+          <span class="ms-icon">tune</span>
+          <span>الهوية، التطبيقات، والتحديث</span>
         </button>
         <button type="button" class="nav-item" data-tab="access">
           <span class="ms-icon">admin_panel_settings</span>
-          <span>حسابات الإدارة الاحتياطية</span>
-        </button>
-        <button type="button" class="nav-item" data-tab="guide">
-          <span class="ms-icon">integration_instructions</span>
-          <span>دليل الربط وسياسة الشركاء</span>
+          <span>الإدارة والربط والسياسة</span>
         </button>
       </nav>
 
@@ -140,10 +141,9 @@
       </div>
     </aside>
 
-    <!-- طبقة إغلاق القائمة الجانبية في الجوال -->
     <div id="sidebar-scrim" class="sidebar-scrim hidden"></div>
 
-    <!-- المحتوى الرئيسي -->
+    <!-- مساحة العمل -->
     <div class="admin-workspace">
       <header class="admin-topbar glass-panel">
         <div class="topbar-start">
@@ -152,7 +152,7 @@
           </button>
           <div>
             <h2 id="topbar-title">نظرة عامة والتنبيهات</h2>
-            <span id="topbar-sub" class="field-hint">إدارة منظومة القراءة المستقلة «ص»</span>
+            <span id="topbar-sub" class="field-hint">إدارة منظومة منصة «ص» الجامعة</span>
           </div>
         </div>
         <div class="topbar-actions">
@@ -161,7 +161,7 @@
           </button>
           <button type="button" id="btn-quick-add-partner" class="btn btn-primary btn-sm">
             <span class="ms-icon">add</span>
-            <span>إضافة شريك / مكتبة</span>
+            <span>إضافة كيان / شريك</span>
           </button>
         </div>
       </header>
@@ -169,138 +169,123 @@
       <main class="admin-main">
 
         <!-- =========================================================== -->
-        <!-- التبويب 1: نظرة عامة وتنبيهات انتهاء اشتراكات الشركاء       -->
+        <!-- 1. نظرة عامة والتنبيهات                                     -->
         <!-- =========================================================== -->
         <section id="tab-overview" class="tab-panel active">
           <div class="stats-grid">
             <article class="stat-card glass-panel">
               <span class="ms-icon stat-icon">handshake</span>
-              <div>
-                <strong id="stat-partners">0</strong>
-                <span>الشركاء والمكتبات</span>
-              </div>
+              <div><strong id="stat-partners">0</strong><span>دور النشر والمكتبات</span></div>
             </article>
             <article class="stat-card glass-panel">
-              <span class="ms-icon stat-icon">auto_stories</span>
-              <div>
-                <strong id="stat-saad-libs">0</strong>
-                <span>مكتبات تابعة لـ ص</span>
-              </div>
+              <span class="ms-icon stat-icon">cloud_done</span>
+              <div><strong id="stat-hosted">0</strong><span>دور مستضافة ومُدارة</span></div>
             </article>
             <article class="stat-card glass-panel">
               <span class="ms-icon stat-icon">menu_book</span>
-              <div>
-                <strong id="stat-books">0</strong>
-                <span>إجمالي الكتب</span>
-              </div>
+              <div><strong id="stat-books">0</strong><span>إجمالي الكتب</span></div>
             </article>
             <article class="stat-card glass-panel">
-              <span class="ms-icon stat-icon">history_edu</span>
-              <div>
-                <strong id="stat-authors">0</strong>
-                <span>المؤلفون</span>
-              </div>
+              <span class="ms-icon stat-icon">verified</span>
+              <div><strong id="stat-verify-pending">0</strong><span>طلبات توثيق معلّقة</span></div>
             </article>
             <article class="stat-card glass-panel">
-              <span class="ms-icon stat-icon">school</span>
-              <div>
-                <strong id="stat-curricula">0</strong>
-                <span>المناهج الدراسية</span>
-              </div>
+              <span class="ms-icon stat-icon">forum</span>
+              <div><strong id="stat-tweets">0</strong><span>التغريدات المنشورة</span></div>
+            </article>
+            <article class="stat-card glass-panel">
+              <span class="ms-icon stat-icon">flag</span>
+              <div><strong id="stat-reports-open">0</strong><span>بلاغات رقابة مفتوحة</span></div>
             </article>
             <article class="stat-card glass-panel">
               <span class="ms-icon stat-icon">card_membership</span>
-              <div>
-                <strong id="stat-subs">0</strong>
-                <span>اشتراكات Pro نشطة</span>
-              </div>
-            </article>
-            <article class="stat-card glass-panel">
-              <span class="ms-icon stat-icon">confirmation_number</span>
-              <div>
-                <strong id="stat-coupons">0</strong>
-                <span>أكواد تفعيل نشطة</span>
-              </div>
+              <div><strong id="stat-subs">0</strong><span>اشتراكات نشطة</span></div>
             </article>
             <article class="stat-card glass-panel">
               <span class="ms-icon stat-icon">support_agent</span>
-              <div>
-                <strong id="stat-tickets">0</strong>
-                <span>تذاكر وطلبات مفتوحة</span>
-              </div>
+              <div><strong id="stat-tickets">0</strong><span>تذاكر دعم مفتوحة</span></div>
             </article>
           </div>
 
-          <!-- تنبيهات اشتراكات الشركاء وحالة الربط -->
           <div class="panel-card glass-panel">
             <div class="card-head">
               <div>
                 <h3>تنبيهات استضافة الشركاء وفك الارتباط العادل</h3>
-                <p class="field-hint">تظهر هنا أي مكتبة أو دار نشر تبقّى على انتهاء اشتراك استضافتها أقل من 30 يوماً، أو في حالة فك ارتباط تدريجي.</p>
+                <p class="field-hint">تنبيهات فورية لأي شريك تقترب مدة استضافته من الانتهاء أو يمر بفترة فك الارتباط العادل.</p>
               </div>
             </div>
             <div id="partner-alerts-list" class="stack-list"></div>
           </div>
 
-          <!-- تحكم سريع بالميزات العامة -->
-          <div class="panel-card glass-panel">
-            <div class="card-head">
-              <h3>مفاتيح التحكم السريع في التطبيق</h3>
+          <div class="split-2">
+            <div class="panel-card glass-panel">
+              <div class="card-head"><h3>مفاتيح التحكم الفوري في المنصة</h3></div>
+              <div class="settings-list">
+                <label class="setting-row">
+                  <div>
+                    <strong>إتاحة واجهة الويب العام للزوار والفهرسة (SEO)</strong>
+                    <span>يعرض الكتب والتغريدات للزوار مع إخفاء القراءة تماماً وتوجيههم لتثبيت التطبيق</span>
+                  </div>
+                  <input type="checkbox" id="quick-toggle-storefront" class="switch-input" checked>
+                </label>
+                <label class="setting-row">
+                  <div>
+                    <strong>إتاحة خيار «المنهج الدراسي» في إعدادات المستخدمين</strong>
+                    <span>عند إغلاقه يختفي قسم المناهج حتى من قائمة الإعدادات</span>
+                  </div>
+                  <input type="checkbox" id="quick-toggle-curricula" class="switch-input">
+                </label>
+                <label class="setting-row">
+                  <div>
+                    <strong>تفعيل التوثيق بالهوية الشخصية للمؤلفين</strong>
+                    <span>المسار البديل (بطاقة/جواز + سيلفي) للمؤلفين الذين تتأخر دور نشرهم</span>
+                  </div>
+                  <input type="checkbox" id="quick-toggle-id-verify" class="switch-input" checked>
+                </label>
+                <label class="setting-row">
+                  <div>
+                    <strong>فتح النشر لنخبة النقاد والمشتركين المميزين</strong>
+                    <span>يمكّن الحسابات التي تمنحها وسم «ناقد / نخبة» من نشر التغريدات</span>
+                  </div>
+                  <input type="checkbox" id="quick-toggle-elite-post" class="switch-input">
+                </label>
+              </div>
             </div>
-            <div class="settings-list">
-              <label class="setting-row">
-                <div>
-                  <strong>حصر التشغيل على تطبيق الأندرويد فقط (قفل المتصفح)</strong>
-                  <span>عند تفعيله لا يُسمح بتسجيل الدخول أو القراءة من المتصفح، ويظهر للزوار زر تحميل التطبيق وقناة تليجرام فقط. أغلقه مؤقتاً أثناء التجربة على GitHub.</span>
-                </div>
-                <input type="checkbox" id="quick-toggle-app-only" class="switch-input">
-              </label>
-              <label class="setting-row">
-                <div>
-                  <strong>إظهار قسم «المناهج الدراسية» في تطبيق ص</strong>
-                  <span>بضغطة زر يمكنك إظهار القسم بالكامل للطلاب أو إخفاؤه مؤقتاً</span>
-                </div>
-                <input type="checkbox" id="quick-toggle-curricula" class="switch-input" checked>
-              </label>
-              <label class="setting-row">
-                <div>
-                  <strong>تفعيل نظام الأكواد والاشتراك الموحد من لوحة ص</strong>
-                  <span>يتيح لك إصدار أكواد تجربة وهدايا ومسابقات تغطي جميع الشركاء المتفق معهم</span>
-                </div>
-                <input type="checkbox" id="quick-toggle-unified" class="switch-input" checked>
-              </label>
-              <label class="setting-row">
-                <div>
-                  <strong>إظهار بوابة «الشراكة والاستضافة مع ص» داخل التطبيق</strong>
-                  <span>تعرض صفحة سياسة الشركاء ودليل الربط بجانب شروط الاستخدام والخصوصية</span>
-                </div>
-                <input type="checkbox" id="quick-toggle-partners-portal" class="switch-input" checked>
-              </label>
+
+            <div class="panel-card glass-panel">
+              <div class="card-head">
+                <h3>سجل العمليات الإدارية الأخير</h3>
+                <span class="pill-tag pill-neutral">Audit Log</span>
+              </div>
+              <div id="audit-logs-list" class="stack-list"></div>
             </div>
           </div>
         </section>
 
         <!-- =========================================================== -->
-        <!-- التبويب 2: الشركاء و«مكتبات تابعة لـ ص»                     -->
+        <!-- 2. الشركاء، الدور المستضافة، والمحاسبة الآلية                -->
         <!-- =========================================================== -->
         <section id="tab-partners" class="tab-panel">
           <div class="toolbar-row">
             <div class="pills-scroll">
               <button type="button" class="pill-chip active" data-pfilter="all">الكل</button>
-              <button type="button" class="pill-chip" data-pfilter="saad">مكتبات تابعة لـ ص</button>
-              <button type="button" class="pill-chip" data-pfilter="external">شركاء خارجيون</button>
-              <button type="button" class="pill-chip" data-pfilter="connected">تم الربط</button>
-              <button type="button" class="pill-chip" data-pfilter="pending">بانتظار الربط</button>
+              <button type="button" class="pill-chip" data-pfilter="managed_hosted">دور مستضافة ومُدارة</button>
+              <button type="button" class="pill-chip" data-pfilter="saad_owned">تابعة لـ ص</button>
+              <button type="button" class="pill-chip" data-pfilter="external_api">ربط API خارجي</button>
               <button type="button" class="pill-chip" data-pfilter="disconnecting">فك ارتباط عادل</button>
             </div>
             <div class="inline-actions">
-              <button type="button" id="btn-add-saad-lib" class="btn btn-soft btn-sm">
-                <span class="ms-icon">verified</span>
-                <span>إضافة مكتبة تابعة لـ ص</span>
+              <button type="button" id="btn-add-hosted-partner" class="btn btn-primary btn-sm">
+                <span class="ms-icon">cloud_upload</span>
+                <span>إضافة دار مستضافة</span>
               </button>
-              <button type="button" id="btn-add-ext-partner" class="btn btn-primary btn-sm">
-                <span class="ms-icon">add_business</span>
-                <span>إضافة شريك جديد</span>
+              <button type="button" id="btn-add-saad-lib" class="btn btn-soft btn-sm">
+                <span class="ms-icon">workspace_premium</span>
+                <span>مكتبة تابعة لـ ص</span>
+              </button>
+              <button type="button" id="btn-add-ext-partner" class="btn btn-ghost btn-sm">
+                <span class="ms-icon">api</span>
+                <span>شريك API خارجي</span>
               </button>
             </div>
           </div>
@@ -309,14 +294,14 @@
         </section>
 
         <!-- =========================================================== -->
-        <!-- التبويب 3: المناهج الدراسية (معزولة عن البحث العام + فصول)  -->
+        <!-- 3. المناهج الدراسية وإحصائيات التقييم التربوي                -->
         <!-- =========================================================== -->
         <section id="tab-curricula" class="tab-panel">
           <div class="panel-card glass-panel">
             <div class="card-head">
               <div>
                 <h3>إدارة المناهج الدراسية والفصول المرنة</h3>
-                <p class="field-hint">لكل منهج صفحة واحدة شاملة داخل ص؛ يمكنك تحديد فصوله أو أترامه بمرونة (مثل: الفصل الأول، الفصل الثاني، المراجعات) حسب نظام كل دولة.</p>
+                <p class="field-hint">يتطلب المنهج من الطالب تسجيل الدولة والمنطقة والمدينة والمدرسة قبل فتح الكتب والمشاركة في التقييم التربوي.</p>
               </div>
               <button type="button" id="btn-add-curriculum" class="btn btn-primary btn-sm">
                 <span class="ms-icon">add</span>
@@ -325,17 +310,33 @@
             </div>
             <div id="curricula-admin-list" class="cards-grid"></div>
           </div>
+
+          <div class="panel-card glass-panel">
+            <div class="card-head">
+              <div>
+                <h3>ملخص التقييمات التربوية حسب الدولة والمدرسة</h3>
+                <p class="field-hint">تقرير إحصائي مجمّع من تقييمات الطلاب على الكتب المنهجية.</p>
+              </div>
+              <button type="button" id="btn-load-edu-stats" class="btn btn-soft btn-xs">
+                <span class="ms-icon">analytics</span>
+                <span>تحديث التقرير التربوي</span>
+              </button>
+            </div>
+            <div id="edu-stats-container" class="stack-list">
+              <div class="empty-state">اضغط «تحديث التقرير التربوي» لجلب أحدث إحصائيات الطلاب والمدارس.</div>
+            </div>
+          </div>
         </section>
 
         <!-- =========================================================== -->
-        <!-- التبويب 4: كتالوج الكتب                                     -->
+        <!-- 4. كتالوج الكتب والرفع المحمي إلى R2                         -->
         <!-- =========================================================== -->
         <section id="tab-books" class="tab-panel">
           <div class="toolbar-row">
             <div class="inline-actions" style="flex:1;">
-              <input type="search" id="books-search-input" class="input" style="max-width:280px;" placeholder="ابحث بعنوان الكتاب أو المؤلف...">
+              <input type="search" id="books-search-input" class="input" style="max-width:260px;" placeholder="ابحث بعنوان الكتاب أو المؤلف...">
               <select id="books-partner-filter" class="input input-compact">
-                <option value="all">جميع الشركاء والمناهج</option>
+                <option value="all">جميع الكيانات والمناهج</option>
               </select>
             </div>
             <button type="button" id="btn-open-add-book" class="btn btn-primary btn-sm">
@@ -347,71 +348,179 @@
         </section>
 
         <!-- =========================================================== -->
-        <!-- التبويب 5: إدارة المؤلفين (سحب تلقائي + صورة ونبذة اختيارية) -->
+        <!-- 5. المؤلفون، مركز التوثيق الصارم، ونخبة النقاد              -->
         <!-- =========================================================== -->
         <section id="tab-authors" class="tab-panel">
           <div class="toolbar-row">
-            <div class="inline-actions" style="flex:1;">
-              <input type="search" id="authors-search-input" class="input" style="max-width:280px;" placeholder="ابحث باسم المؤلف...">
+            <div class="pills-scroll" id="authors-subtabs">
+              <button type="button" class="pill-chip active" data-asub="requests">طلبات التوثيق</button>
+              <button type="button" class="pill-chip" data-asub="catalog">دليل المؤلفين والربط</button>
+              <button type="button" class="pill-chip" data-asub="elite">نخبة النقاد والمصرّح لهم بالنشر</button>
             </div>
             <div class="inline-actions">
               <button type="button" id="btn-sync-authors-from-books" class="btn btn-soft btn-sm">
                 <span class="ms-icon">sync</span>
-                <span>استيراد الأسماء من الكتب</span>
+                <span>استيراد من الكتب</span>
               </button>
               <button type="button" id="btn-add-author" class="btn btn-primary btn-sm">
                 <span class="ms-icon">person_add</span>
-                <span>إضافة مؤلف</span>
+                <span>إضافة / ربط مؤلف</span>
               </button>
             </div>
           </div>
-          <div class="panel-card glass-panel" style="margin-bottom:14px;padding:13px 16px;">
-            <p class="field-hint">أي مؤلف بدون صورة مخصصة يظهر في تطبيق «ص» بأيقونة الكاتب الافتراضية الأنيقة تلقائياً. يمكنك هنا رفع صورته أو تحديث نبذته دون تعديل مواقع الشركاء.</p>
-          </div>
-          <div id="authors-admin-list" class="cards-grid"></div>
-        </section>
 
-        <!-- =========================================================== -->
-        <!-- التبويب 6: مركز الدعم وطلبات تحديث بيانات المؤلفين          -->
-        <!-- =========================================================== -->
-        <section id="tab-support" class="tab-panel">
-          <div class="toolbar-row">
-            <div class="pills-scroll" id="support-filter-pills">
-              <button type="button" class="pill-chip active" data-tkfilter="all">الكل</button>
-              <button type="button" class="pill-chip" data-tkfilter="open">مفتوحة</button>
-              <button type="button" class="pill-chip" data-tkfilter="author_update">طلبات تحديث كتّاب</button>
-              <button type="button" class="pill-chip" data-tkfilter="partner_inquiry">طلبات شراكة</button>
-              <button type="button" class="pill-chip" data-tkfilter="resolved">تمت معالجتها</button>
+          <!-- لوحة طلبات التوثيق (دار النشر السريع مقابل الهوية الشخصية) -->
+          <div id="asub-panel-requests" class="sub-pane active">
+            <div class="toolbar-row" style="margin-bottom:10px;">
+              <div class="pills-scroll">
+                <button type="button" class="pill-chip active" data-vfilter="pending">قيد المراجعة</button>
+                <button type="button" class="pill-chip" data-vfilter="publisher_fast">واردة عبر دور النشر (أولوية)</button>
+                <button type="button" class="pill-chip" data-vfilter="id_card">توثيق بالهوية الشخصية</button>
+                <button type="button" class="pill-chip" data-vfilter="all">جميع الطلبات</button>
+              </div>
             </div>
+            <div id="verify-requests-list" class="stack-list"></div>
           </div>
-          <div id="support-tickets-list" class="stack-list"></div>
-        </section>
 
-        <!-- =========================================================== -->
-        <!-- التبويب 7: الاشتراكات وأكواد الهدايا والمسابقات             -->
-        <!-- =========================================================== -->
-        <section id="tab-subscriptions" class="tab-panel">
-          <div class="split-2">
-            <!-- منح / تعديل اشتراك لقارئ -->
+          <!-- لوحة دليل المؤلفين -->
+          <div id="asub-panel-catalog" class="sub-pane">
+            <div class="toolbar-row" style="margin-bottom:10px;">
+              <input type="search" id="authors-search-input" class="input" style="max-width:300px;" placeholder="ابحث باسم المؤلف أو بريده المرتبط...">
+            </div>
+            <div id="authors-admin-list" class="cards-grid"></div>
+          </div>
+
+          <!-- لوحة نخبة النقاد والحسابات المصرّح لها بالنشر -->
+          <div id="asub-panel-elite" class="sub-pane">
             <div class="panel-card glass-panel">
               <div class="card-head">
-                <h3>منح اشتراك Pro أو كتاب لقارئ</h3>
+                <div>
+                  <h3>منح صلاحية التغريد وشارة النخبة لمستخدم</h3>
+                  <p class="field-hint">اربط أي بريد مسجّل لمنحه صلاحية النشر النصي بشارة بنفسجية (نخبة/ناقد) أو زرقاء (مؤلف) أو ذهبية (مؤسسة).</p>
+                </div>
               </div>
+              <form id="form-grant-publisher-role" class="form-grid-3" style="align-items:end;">
+                <div class="field">
+                  <label for="role-email">بريد الحساب (Google)</label>
+                  <input type="email" id="role-email" class="input" dir="ltr" required placeholder="user@gmail.com">
+                </div>
+                <div class="field">
+                  <label for="role-badge">لون الشارة والتصنيف</label>
+                  <select id="role-badge" class="input">
+                    <option value="purple">شارة بنفسجية (ناقد / نخبة)</option>
+                    <option value="blue">شارة زرقاء (مؤلف موثّق)</option>
+                    <option value="emerald">شارة زمردية (مكتبة رقمية)</option>
+                    <option value="gold">شارة ذهبية ملكية (دار نشر / مؤسسة)</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary">منح صلاحية النشر والشارة</button>
+              </form>
+            </div>
+            <div id="elite-users-list" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- =========================================================== -->
+        <!-- 6. التغريدات، البلاغات والرقابة، ومركز الدعم                 -->
+        <!-- =========================================================== -->
+        <section id="tab-moderation" class="tab-panel">
+          <div class="toolbar-row">
+            <div class="pills-scroll" id="mod-subtabs">
+              <button type="button" class="pill-chip active" data-msub="reports">بلاغات الرقابة</button>
+              <button type="button" class="pill-chip" data-msub="tweets">إدارة التغريدات</button>
+              <button type="button" class="pill-chip" data-msub="tickets">تذاكر الدعم والشراكة</button>
+            </div>
+            <div class="inline-actions">
+              <label class="field-hint" style="display:flex;align-items:center;gap:6px;">
+                <span>حد الإخفاء التلقائي للبلاغات:</span>
+                <input type="number" id="input-automod-threshold" class="input input-compact" style="width:64px;" min="2" max="50" value="5">
+              </label>
+              <button type="button" id="btn-save-automod" class="btn btn-soft btn-xs">حفظ</button>
+            </div>
+          </div>
+
+          <!-- البلاغات -->
+          <div id="msub-panel-reports" class="sub-pane active">
+            <div id="reports-admin-list" class="stack-list"></div>
+          </div>
+
+          <!-- التغريدات -->
+          <div id="msub-panel-tweets" class="sub-pane">
+            <div class="toolbar-row" style="margin-bottom:10px;">
+              <input type="search" id="tweets-search-input" class="input" style="max-width:320px;" placeholder="ابحث في نصوص التغريدات أو اسم الناشر...">
+            </div>
+            <div id="tweets-admin-list" class="stack-list"></div>
+          </div>
+
+          <!-- تذاكر الدعم -->
+          <div id="msub-panel-tickets" class="sub-pane">
+            <div class="pills-scroll" style="margin-bottom:12px;">
+              <button type="button" class="pill-chip active" data-tkfilter="all">الكل</button>
+              <button type="button" class="pill-chip" data-tkfilter="open">مفتوحة</button>
+              <button type="button" class="pill-chip" data-tkfilter="author_update">تحديث بيانات كتّاب</button>
+              <button type="button" class="pill-chip" data-tkfilter="partner_inquiry">طلبات شراكة</button>
+              <button type="button" class="pill-chip" data-tkfilter="resolved">معالجة</button>
+            </div>
+            <div id="support-tickets-list" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- =========================================================== -->
+        <!-- 7. الاشتراكات، فوترة Google Play، وأكواد الهدايا             -->
+        <!-- =========================================================== -->
+        <section id="tab-subscriptions" class="tab-panel">
+          <!-- إعدادات باقات Google Play -->
+          <div class="panel-card glass-panel">
+            <div class="card-head">
+              <div>
+                <h3>إعدادات باقات Google Play والشرائح السعرية</h3>
+                <p class="field-hint">الباقة الشاملة (كل المزوّدين) تُمنح من هنا فقط ولا تُعرض للبيع في Google Play؛ بينما باقة مكتبة ص وباقات الدور المستضافة والكتب الفردية تُدار من هنا.</p>
+              </div>
+              <button type="button" id="btn-save-billing-cfg" class="btn btn-primary btn-sm">حفظ إعدادات الفوترة</button>
+            </div>
+            <div class="form-grid-3">
+              <label class="setting-row glass-inset" style="padding:10px 12px;border:none;">
+                <div>
+                  <strong>تفعيل اشتراك مكتبة ص عبر Google Play</strong>
+                  <span>يشمل الكتب التابعة لـ ص فقط</span>
+                </div>
+                <input type="checkbox" id="bill-saad-play-enabled" class="switch-input">
+              </label>
+              <div class="field">
+                <label for="bill-saad-sku-monthly">معرّف اشتراك ص الشهري (Play SKU)</label>
+                <input type="text" id="bill-saad-sku-monthly" class="input" dir="ltr" placeholder="saad_library_monthly">
+              </div>
+              <div class="field">
+                <label for="bill-saad-sku-yearly">معرّف اشتراك ص السنوي (Play SKU)</label>
+                <input type="text" id="bill-saad-sku-yearly" class="input" dir="ltr" placeholder="saad_library_yearly">
+              </div>
+            </div>
+            <div class="field" style="margin-top:10px;">
+              <label for="bill-hosted-tiers">شرائح أسعار الدور المستضافة (تنسيق: معرّف|الاسم|السعر$ — كل شريحة في سطر)</label>
+              <textarea id="bill-hosted-tiers" class="input textarea" dir="ltr" rows="3" placeholder="saad_host_t1|باقة رمزية 1|1.99&#10;saad_host_t2|باقة رمزية 2|2.99&#10;saad_host_t3|باقة قياسية|4.99"></textarea>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <!-- منح اشتراك مباشر -->
+            <div class="panel-card glass-panel">
+              <div class="card-head"><h3>منح اشتراك مباشر لقارئ أو دار نشر</h3></div>
               <form id="form-grant-sub" class="form-stack">
                 <div class="field">
-                  <label for="sub-email">بريد القارئ (Google)</label>
+                  <label for="sub-email">بريد الحساب (Google)</label>
                   <input type="email" id="sub-email" class="input" dir="ltr" placeholder="reader@gmail.com" required>
                 </div>
                 <div class="form-grid-2">
                   <div class="field">
                     <label for="sub-scope">النطاق</label>
                     <select id="sub-scope" class="input">
-                      <option value="partner">شريك / مكتبة محددة</option>
-                      <option value="all">اشتراك موحد (كل الشركاء · ص Pro)</option>
+                      <option value="partner">دار نشر / شريك محدد (يشمل اشتراك الدار لكتبها فقط)</option>
+                      <option value="saad">مكتبة «ص» فقط</option>
+                      <option value="all">الباقة الشاملة (كل المزوّدين — هدية إدارية)</option>
                     </select>
                   </div>
                   <div class="field" id="sub-partner-field">
-                    <label for="sub-partner-id">الشريك</label>
+                    <label for="sub-partner-id">الجهة / الدار</label>
                     <select id="sub-partner-id" class="input"></select>
                   </div>
                 </div>
@@ -421,12 +530,21 @@
                     <input type="number" id="sub-days" class="input" min="1" max="3650" value="30">
                   </div>
                   <div class="field">
-                    <label for="sub-note">ملاحظة</label>
-                    <input type="text" id="sub-note" class="input" placeholder="مثال: اشتراك شهري">
+                    <label for="sub-source">تصنيف الاشتراك</label>
+                    <select id="sub-source" class="input">
+                      <option value="admin_grant">منحة إدارية / هدية</option>
+                      <option value="partner_promo">اشتراك مجاني ترويجي للدار</option>
+                      <option value="partner_owner">اشتراك مراجعة لدار النشر (كتبها فقط)</option>
+                      <option value="manual_paid">مدفوع يدوياً (يُحسب في كشف الدار)</option>
+                    </select>
                   </div>
                 </div>
                 <div class="field">
-                  <label for="sub-owned-books">معرّفات كتب فردية مشتراة (اختياري، مفصولة بفاصلة)</label>
+                  <label for="sub-note">ملاحظة</label>
+                  <input type="text" id="sub-note" class="input" placeholder="مثال: اشتراك مجاني لمراجعي الدار">
+                </div>
+                <div class="field">
+                  <label for="sub-owned-books">كتب فردية مملوكة (معرّفات مفصولة بفاصلة — اختياري)</label>
                   <input type="text" id="sub-owned-books" class="input" dir="ltr" placeholder="bookId1, bookId2">
                 </div>
                 <label class="setting-row" style="border:none;padding:4px 0;">
@@ -437,32 +555,31 @@
               </form>
             </div>
 
-            <!-- مولّد أكواد الهدايا والتجربة والمسابقات -->
+            <!-- مولّد أكواد التفعيل -->
             <div class="panel-card glass-panel">
-              <div class="card-head">
-                <h3>مولّد أكواد التفعيل والمسابقات</h3>
-              </div>
+              <div class="card-head"><h3>مولّد أكواد التفعيل والهدايا الترويجية</h3></div>
               <form id="form-create-coupon" class="form-stack">
                 <div class="field">
-                  <label for="cp-code">الرمز (اتركه فارغاً للتوليد التلقائي)</label>
-                  <input type="text" id="cp-code" class="input" dir="ltr" placeholder="SAAD-RAMADAN">
+                  <label for="cp-code">الرمز (اتركه فارغاً للتوليد الآلي)</label>
+                  <input type="text" id="cp-code" class="input" dir="ltr" placeholder="SAAD-GIFT">
                 </div>
                 <div class="form-grid-2">
                   <div class="field">
-                    <label for="cp-scope">يشمل</label>
+                    <label for="cp-scope">نطاق الكود</label>
                     <select id="cp-scope" class="input">
-                      <option value="all">جميع الشركاء (اتفاق تسويقي)</option>
-                      <option value="partner">شريك محدد فقط</option>
+                      <option value="partner">خاص بدار نشر / شريك محدد</option>
+                      <option value="saad">مكتبة «ص» فقط</option>
+                      <option value="all">الباقة الشاملة (كل المزوّدين)</option>
                     </select>
                   </div>
-                  <div class="field hidden" id="cp-partner-field">
-                    <label for="cp-partner-id">الشريك</label>
+                  <div class="field" id="cp-partner-field">
+                    <label for="cp-partner-id">الدار المستهدفة</label>
                     <select id="cp-partner-id" class="input"></select>
                   </div>
                 </div>
                 <div class="form-grid-2">
                   <div class="field">
-                    <label for="cp-days">مدة التفعيل (أيام)</label>
+                    <label for="cp-days">المدة (أيام)</label>
                     <input type="number" id="cp-days" class="input" min="1" max="365" value="30">
                   </div>
                   <div class="field">
@@ -470,7 +587,14 @@
                     <input type="number" id="cp-max-uses" class="input" min="1" max="5000" value="10">
                   </div>
                 </div>
-                <button type="submit" class="btn btn-primary">إصدار كود التفعيل</button>
+                <label class="setting-row" style="border:none;padding:4px 0;">
+                  <div>
+                    <strong>كود ترويجي مجاني للدار المستضافة</strong>
+                    <span>يُسجَّل كبند ترويجي منفصل في كشف حساب الدار دون احتسابه كمبيعات مدفوعة</span>
+                  </div>
+                  <input type="checkbox" id="cp-is-promo" class="switch-input" checked>
+                </label>
+                <button type="submit" class="btn btn-primary">إصدار ونسخ الكود</button>
               </form>
             </div>
           </div>
@@ -488,22 +612,112 @@
         </section>
 
         <!-- =========================================================== -->
-        <!-- التبويب 8: هوية التطبيق، التوزيع، القفل، المعاينة، والجسر    -->
+        <!-- 8. مركز الإشعارات الفورية (FCM HTTP v1)                      -->
+        <!-- =========================================================== -->
+        <section id="tab-notifications" class="tab-panel">
+          <div class="split-2">
+            <div class="panel-card glass-panel">
+              <div class="card-head">
+                <div>
+                  <h3>إرسال إشعار فوري للهواتف (FCM v1)</h3>
+                  <p class="field-hint">يصل لشريط الإشعارات حتى والتطبيق مغلق، مع تنظيف تلقائي لرموز الأجهزة المنتهية.</p>
+                </div>
+                <button type="button" id="btn-fcm-health" class="btn btn-soft btn-xs">
+                  <span class="ms-icon">health_and_safety</span><span>فحص FCM</span>
+                </button>
+              </div>
+              <form id="form-send-push" class="form-stack">
+                <div class="field">
+                  <label for="push-title">عنوان الإشعار</label>
+                  <input type="text" id="push-title" class="input" required placeholder="مثال: إصدار جديد أُضيف للتو">
+                </div>
+                <div class="field">
+                  <label for="push-body">نص الرسالة</label>
+                  <textarea id="push-body" class="input textarea" rows="3" required placeholder="اكتب رسالة واضحة وجذابة..."></textarea>
+                </div>
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label for="push-topic">الفئة المستهدفة</label>
+                    <select id="push-topic" class="input">
+                      <option value="saad_all">جميع مستخدمي المنصة</option>
+                      <option value="saad_pro">مشتركو Pro فقط</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="push-target-type">عند الضغط يفتح</label>
+                    <select id="push-target-type" class="input">
+                      <option value="app">الرئيسية</option>
+                      <option value="book">كتاب محدد (بحث بالاسم)</option>
+                      <option value="partner">دار نشر / مكتبة (بحث بالاسم)</option>
+                      <option value="podcasts">قسم البودكاست</option>
+                      <option value="update">نافذة تحديث التطبيق</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="push-search-wrap" class="field hidden">
+                  <label for="push-target-search">ابحث بالاسم لاختيار الهدف:</label>
+                  <input type="search" id="push-target-search" class="input" placeholder="اكتب اسم الكتاب أو الدار...">
+                  <div id="push-search-results" class="search-dropdown hidden"></div>
+                  <div id="push-selected-chip" class="selected-chip hidden">
+                    <span id="push-selected-label"></span>
+                    <button type="button" id="btn-push-clear-target" class="icon-btn icon-btn-sm"><span class="ms-icon">close</span></button>
+                  </div>
+                </div>
+                <button type="submit" id="btn-send-push-submit" class="btn btn-primary">
+                  <span class="ms-icon">send</span><span>إرسال الإشعار الآن</span>
+                </button>
+                <p id="push-result-status" class="field-hint"></p>
+              </form>
+            </div>
+
+            <div class="panel-card glass-panel">
+              <div class="card-head">
+                <div>
+                  <h3>إشعار سريع بإصدار جديد</h3>
+                  <p class="field-hint">اضغط بجانب أي كتاب لإبلاغ متابعي داره ومؤلفه فوراً.</p>
+                </div>
+              </div>
+              <div id="quick-book-notify-list" class="stack-list"></div>
+            </div>
+          </div>
+
+          <div class="panel-card glass-panel" style="margin-top:16px;">
+            <div class="card-head"><h3>سجل الإشعارات المرسلة</h3></div>
+            <div id="notifs-history-list" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- =========================================================== -->
+        <!-- 9. الهوية، التحديث الذاتي، وتطبيقات منصة ص                  -->
         <!-- =========================================================== -->
         <section id="tab-branding" class="tab-panel">
+          <!-- قسم إدارة تطبيقات منصة ص المستقلة -->
+          <div class="panel-card glass-panel">
+            <div class="card-head">
+              <div>
+                <h3>تطبيقات منصة «ص» (تظهر في إعدادات المستخدمين)</h3>
+                <p class="field-hint">أضف روابط تطبيقاتك المستقبلية المستقلة مثل «صاد بودكاست» و«صاد بلاير» و«قارئ صاد».</p>
+              </div>
+              <button type="button" id="btn-add-saad-app" class="btn btn-primary btn-sm">
+                <span class="ms-icon">apps</span><span>إضافة تطبيق</span>
+              </button>
+            </div>
+            <div id="saad-apps-list" class="cards-grid"></div>
+          </div>
+
           <form id="form-branding" class="form-stack">
             <div class="panel-card glass-panel">
               <div class="card-head">
                 <div>
-                  <h3>هوية التطبيق والجسر السحابي لكتب «ص»</h3>
-                  <p class="field-hint">تتحدث فوراً داخل تطبيق «ص»؛ ويُستخدم الجسر السحابي للكتب المحمية والبودكاست والروابط الذكية.</p>
+                  <h3>الهوية، الدومين، والجسر السحابي</h3>
+                  <p class="field-hint">تُحفظ في مصدر واحد موحّد وتنعكس لحظياً على الموقع والتطبيق.</p>
                 </div>
                 <button type="submit" class="btn btn-primary btn-sm">حفظ كافة الإعدادات</button>
               </div>
 
               <div class="form-grid-3">
                 <div class="field">
-                  <label for="set-app-name">اسم التطبيق</label>
+                  <label for="set-app-name">اسم المنصة</label>
                   <input type="text" id="set-app-name" class="input" value="ص" maxlength="30">
                 </div>
                 <div class="field">
@@ -512,101 +726,132 @@
                 </div>
                 <div class="field">
                   <label for="set-default-preview-pct">نسبة المعاينة المجانية الافتراضية (%)</label>
-                  <input type="number" id="set-default-preview-pct" class="input" min="0" max="35" value="10" placeholder="10">
+                  <input type="number" id="set-default-preview-pct" class="input" min="0" max="35" value="10">
                 </div>
               </div>
 
               <div class="field" style="margin-top:12px;">
-                <label for="set-saad-bridge-url">رابط الجسر السحابي لمنصة «ص» (Cloudflare R2 Bridge)</label>
+                <label for="set-tagline">الوصف التسويقي للمنصة (SEO)</label>
+                <input type="text" id="set-tagline" class="input" placeholder="منصة ص — عالمك العربي للكتب الرقمية والبودكاست والتغريدات الأدبية">
+              </div>
+
+              <div class="field" style="margin-top:12px;">
+                <label for="set-saad-bridge-url">رابط الجسر السحابي (Cloudflare Worker)</label>
                 <div class="input-with-btn">
-                  <input type="url" id="set-saad-bridge-url" class="input" dir="ltr" value="https://saad-bridge.a1hmedrashad.workers.dev" placeholder="https://saad-bridge.a1hmedrashad.workers.dev">
+                  <input type="url" id="set-saad-bridge-url" class="input" dir="ltr" value="https://saad-bridge.a1hmedrashad.workers.dev">
                   <button type="button" id="btn-test-bridge" class="btn btn-soft btn-sm">
                     <span class="ms-icon">cloud_done</span><span>فحص الاتصال</span>
                   </button>
                 </div>
-                <p id="bridge-health-status" class="field-hint">يُربط تلقائياً مع كل مكتبة تابعة لـ «ص» وكل منهج دراسي وبوابة البودكاست والروابط الذكية.</p>
+                <p id="bridge-health-status" class="field-hint"></p>
               </div>
 
               <div class="form-grid-2" style="margin-top:12px;">
                 <div class="field">
-                  <label for="set-logo-url">شعار الزاوية المفرغ (رابط أو رفع مباشر)</label>
+                  <label for="set-logo-url">الشعار الموحد (رابط أو رفع إلى R2)</label>
                   <div class="input-with-btn">
-                    <input type="text" id="set-logo-url" class="input" dir="ltr" placeholder="اتركه فارغاً لحرف «ص» المميز">
+                    <input type="text" id="set-logo-url" class="input" dir="ltr" placeholder="https://...">
                     <button type="button" id="btn-upload-app-logo" class="btn btn-soft btn-sm">رفع</button>
                   </div>
                 </div>
                 <div class="field">
-                  <label for="set-icon-url">أيقونة التطبيق المربعة (App Icon / Favicon)</label>
+                  <label for="set-icon-url">أيقونة التطبيق المربعة</label>
                   <div class="input-with-btn">
-                    <input type="text" id="set-icon-url" class="input" dir="ltr" placeholder="رابط أيقونة مربعة أو رفع">
+                    <input type="text" id="set-icon-url" class="input" dir="ltr" placeholder="https://...">
                     <button type="button" id="btn-upload-app-icon" class="btn btn-soft btn-sm">رفع</button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- إعدادات تطبيق الأندرويد والروابط الذكية وقفل المتصفح والدعم -->
+            <!-- التحديث الذاتي ومصدر التحميل وأندرويد -->
             <div class="panel-card glass-panel">
               <div class="card-head">
                 <div>
-                  <h3>تطبيق الأندرويد، الروابط الذكية، وقنوات الدعم</h3>
-                  <p class="field-hint">تُستخدم هذه الروابط عند مشاركة التطبيق أو أي كتاب من الداخل، وعند تفعيل «قفل المتصفح».</p>
+                  <h3>التوزيع، التحديث الذاتي، وقنوات التواصل</h3>
+                  <p class="field-hint">تحدد مصدر تثبيت التطبيق على الموقع العام ونافذة التحديث داخل الأندرويد.</p>
                 </div>
                 <button type="button" id="btn-copy-app-smart-link" class="btn btn-soft btn-xs">
-                  <span class="ms-icon">share</span><span>نسخ رابط مشاركة التطبيق</span>
+                  <span class="ms-icon">share</span><span>نسخ رابط المشاركة</span>
                 </button>
               </div>
 
-              <label class="setting-row glass-inset" style="padding:10px 14px;margin-bottom:12px;">
-                <div>
-                  <strong>حصر التشغيل على تطبيق الأندرويد فقط (قفل المتصفح)</strong>
-                  <span>يمنع الدخول والقراءة من متصفح الويب ويعرض صفحة تحميل التطبيق فقط</span>
-                </div>
-                <input type="checkbox" id="set-app-only-mode" class="switch-input">
-              </label>
-
               <div class="form-grid-2">
                 <div class="field">
-                  <label for="set-app-download-url">رابط تحميل التطبيق (APK أو المتجر أو تليجرام)</label>
-                  <input type="url" id="set-app-download-url" class="input" dir="ltr" placeholder="https://t.me/saad_app/...">
+                  <label for="set-public-domain">الدومين الرسمي للموقع والروابط العميقة</label>
+                  <input type="url" id="set-public-domain" class="input" dir="ltr" placeholder="https://a1hmedrashad.github.io/saad-app">
                 </div>
                 <div class="field">
-                  <label for="set-telegram-url">رابط قناة التطبيق الرسمية على تليجرام</label>
-                  <input type="url" id="set-telegram-url" class="input" dir="ltr" placeholder="https://t.me/...">
+                  <label for="set-download-source">مصدر تحميل التطبيق (يحدد أيقونة الزر بالموقع)</label>
+                  <select id="set-download-source" class="input">
+                    <option value="direct_apk">ملف APK مباشر</option>
+                    <option value="google_play">Google Play</option>
+                    <option value="app_gallery">AppGallery</option>
+                    <option value="external">متجر / رابط رسمي</option>
+                  </select>
                 </div>
               </div>
 
+              <div class="form-grid-3" style="margin-top:10px;">
+                <div class="field">
+                  <label for="set-app-download-url">رابط تحميل التطبيق (APK / المتجر)</label>
+                  <input type="url" id="set-app-download-url" class="input" dir="ltr" placeholder="https://...">
+                </div>
+                <div class="field">
+                  <label for="set-latest-ver-name">رقم الإصدار الأحدث</label>
+                  <input type="text" id="set-latest-ver-name" class="input" dir="ltr" value="5.0.0">
+                </div>
+                <div class="field">
+                  <label for="set-latest-ver-code">الكود الرقمي (Version Code)</label>
+                  <input type="number" id="set-latest-ver-code" class="input" dir="ltr" value="5" min="1">
+                </div>
+              </div>
+
+              <div class="field" style="margin-top:10px;">
+                <label for="set-release-notes">ملاحظات التحديث الأحدث</label>
+                <textarea id="set-release-notes" class="input textarea" rows="2"></textarea>
+              </div>
+
+              <label class="setting-row glass-inset" style="padding:10px 14px;margin-top:10px;border:none;">
+                <div>
+                  <strong>تحديث إلزامي للنسخ الأقدم</strong>
+                  <span>يمنع تجاوز نافذة التحديث قبل الترقية</span>
+                </div>
+                <input type="checkbox" id="set-force-update" class="switch-input">
+              </label>
+
               <div class="form-grid-2" style="margin-top:10px;">
                 <div class="field">
-                  <label for="set-support-whatsapp">واتساب الدعم وتحديث بيانات الكتّاب (اختياري)</label>
+                  <label for="set-support-whatsapp">واتساب الدعم والتعجيل في التوثيق</label>
                   <input type="text" id="set-support-whatsapp" class="input" dir="ltr" placeholder="9665XXXXXXXX">
                 </div>
                 <div class="field">
-                  <label for="set-support-email">بريد الدعم والشراكات (اختياري)</label>
+                  <label for="set-support-email">بريد الدعم والشراكات</label>
                   <input type="email" id="set-support-email" class="input" dir="ltr" placeholder="support@example.com">
                 </div>
               </div>
 
               <div class="form-grid-3" style="margin-top:10px;">
                 <div class="field">
-                  <label for="set-web-app-url">رابط استضافة التطبيق (GitHub/Cloudflare)</label>
-                  <input type="url" id="set-web-app-url" class="input" dir="ltr" placeholder="https://a1hmedrashad.github.io/saad-app">
+                  <label for="set-google-cid">Google Web Client ID</label>
+                  <input type="text" id="set-google-cid" class="input" dir="ltr" placeholder="645662863980-...">
                 </div>
                 <div class="field">
-                  <label for="set-android-pkg">معرّف حزمة أندرويد (Package ID)</label>
-                  <input type="text" id="set-android-pkg" class="input" dir="ltr" value="com.saad.reader" placeholder="com.saad.reader">
+                  <label for="set-android-pkg">معرّف حزمة أندرويد</label>
+                  <input type="text" id="set-android-pkg" class="input" dir="ltr" value="com.saad.reader">
                 </div>
                 <div class="field">
-                  <label for="set-android-sha256">بصمة SHA-256 (تُضاف بعد تغليف APK)</label>
+                  <label for="set-android-sha256">بصمة الشهادة SHA-256</label>
                   <input type="text" id="set-android-sha256" class="input" dir="ltr" placeholder="AA:BB:CC:...">
                 </div>
               </div>
             </div>
 
+            <!-- النظام اللوني والزجاجي -->
             <div class="panel-card glass-panel">
               <div class="card-head">
-                <h3>النظام الزجاجي والألوان الكاملة</h3>
-                <button type="button" id="btn-reset-theme" class="btn btn-ghost btn-xs">استعادة ألوان «ص» الافتراضية</button>
+                <h3>النظام الزجاجي والألوان</h3>
+                <button type="button" id="btn-reset-theme" class="btn btn-ghost btn-xs">استعادة الافتراضي</button>
               </div>
               <div class="colors-grid">
                 <label class="color-field"><span>اللون الأساسي</span><input type="color" id="col-brand" value="#1e3a5f"></label>
@@ -619,10 +864,9 @@
                 <label class="color-field"><span>هالة زجاجية 2</span><input type="color" id="col-orb2" value="#c58b3a"></label>
                 <label class="color-field"><span>هالة زجاجية 3</span><input type="color" id="col-orb3" value="#8fa9c4"></label>
               </div>
-
               <div class="form-grid-2" style="margin-top:14px;align-items:center;">
                 <div class="field">
-                  <label for="col-glass-alpha">درجة الزجاجية والشفافية: <strong id="val-glass-alpha">72%</strong></label>
+                  <label for="col-glass-alpha">درجة الزجاجية: <strong id="val-glass-alpha">72%</strong></label>
                   <input type="range" id="col-glass-alpha" class="range-input" min="40" max="90" value="72">
                 </div>
                 <label class="setting-row" style="border:none;">
@@ -632,15 +876,11 @@
               </div>
             </div>
 
+            <!-- الحسابات الرسمية -->
             <div class="panel-card glass-panel">
-              <div class="card-head">
-                <div>
-                  <h3>روابط حسابات «ص» الرسمية (تظهر بهدوء في «عن تطبيق ص»)</h3>
-                  <p class="field-hint">تظهر فقط أسفل صفحة الإعدادات دون أي إزعاج لواجهة القراءة.</p>
-                </div>
-              </div>
+              <div class="card-head"><h3>الحسابات الرسمية لمنصة «ص»</h3></div>
               <div class="form-grid-2">
-                <div class="field"><label for="soc-x">X (تويتر)</label><input type="url" id="soc-x" class="input" dir="ltr" placeholder="https://x.com/..."></div>
+                <div class="field"><label for="soc-x">X</label><input type="url" id="soc-x" class="input" dir="ltr" placeholder="https://x.com/..."></div>
                 <div class="field"><label for="soc-instagram">Instagram</label><input type="url" id="soc-instagram" class="input" dir="ltr" placeholder="https://instagram.com/..."></div>
                 <div class="field"><label for="soc-facebook">Facebook</label><input type="url" id="soc-facebook" class="input" dir="ltr" placeholder="https://facebook.com/..."></div>
                 <div class="field"><label for="soc-tiktok">TikTok</label><input type="url" id="soc-tiktok" class="input" dir="ltr" placeholder="https://tiktok.com/@..."></div>
@@ -652,56 +892,37 @@
         </section>
 
         <!-- =========================================================== -->
-        <!-- التبويب 9: حسابات الإدارة الاحتياطية                        -->
+        <!-- 10. الإدارة الاحتياطية، سياسة الشركاء، ودليل المطورين API    -->
         <!-- =========================================================== -->
         <section id="tab-access" class="tab-panel">
           <div class="panel-card glass-panel">
             <div class="card-head">
               <div>
                 <h3>حسابات الإدارة الاحتياطية</h3>
-                <p class="field-hint">
-                  بريدك الرئيسي <strong dir="ltr">rawialshamal@gmail.com</strong> مثبت برمجياً كمالك دائم لا يمكن حذفه. أضف هنا بريدات Google إضافية لتتمكن من الدخول بها لو فقدت الوصول لبريدك الأساسي.
-                </p>
+                <p class="field-hint">البريد <strong dir="ltr">rawialshamal@gmail.com</strong> مثبت برمجياً كمالك دائم لا يُحذف.</p>
               </div>
             </div>
-
             <form id="form-add-backup-admin" class="input-with-btn" style="margin-bottom:14px;">
               <input type="email" id="input-backup-email" class="input" dir="ltr" placeholder="backup-email@gmail.com" required>
               <button type="submit" class="btn btn-primary btn-sm">إضافة كبريد احتياطي</button>
             </form>
-
             <div id="backup-admins-list" class="stack-list"></div>
           </div>
-        </section>
 
-        <!-- =========================================================== -->
-        <!-- التبويب 10: دليل الربط التلقائي ومحرر سياسة الشركاء         -->
-        <!-- =========================================================== -->
-        <section id="tab-guide" class="tab-panel">
-          <!-- محرر سياسة الشركاء القابلة للتعديل والمشاركة -->
           <div class="panel-card glass-panel">
             <div class="card-head">
               <div>
-                <h3>سياسة الشركاء والاستضافة (قابلة للتعديل والمشاركة)</h3>
-                <p class="field-hint">تظهر داخل تطبيق «ص» بجانب سياسة الاستخدام والخصوصية، كما تتوفر كصفحة مستقلة يمكنك إرسال رابطها لأي دار نشر أو مكتبة.</p>
+                <h3>محرر سياسة الشركاء والاستضافة</h3>
+                <p class="field-hint">تظهر داخل المنصة وفي صفحة الشراكة المفهرسة على الويب.</p>
               </div>
-              <div class="inline-actions">
-                <button type="button" id="btn-copy-policy-link" class="btn btn-soft btn-xs">
-                  <span class="ms-icon">link</span><span>نسخ رابط الصفحة</span>
-                </button>
-                <a id="btn-preview-policy-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-xs">
-                  <span class="ms-icon">open_in_new</span><span>معاينة</span>
-                </a>
-              </div>
+              <button type="button" id="btn-copy-policy-link" class="btn btn-soft btn-xs">
+                <span class="ms-icon">link</span><span>نسخ رابط السياسة</span>
+              </button>
             </div>
-
             <form id="form-partners-policy" class="form-stack">
-              <div class="field">
-                <label for="set-partners-policy">نص سياسة الشركاء (حقوق الشريك، الالتزامات، الرسوم/الاتفاق، وفك الارتباط العادل)</label>
-                <textarea id="set-partners-policy" class="input textarea policy-editor" rows="11"></textarea>
-              </div>
+              <textarea id="set-partners-policy" class="input textarea policy-editor" rows="10"></textarea>
               <div class="inline-actions" style="justify-content:space-between;">
-                <button type="button" id="btn-reset-policy" class="btn btn-ghost btn-xs">استعادة الصياغة الافتراضية</button>
+                <button type="button" id="btn-reset-policy" class="btn btn-ghost btn-xs">استعادة الافتراضي</button>
                 <button type="submit" class="btn btn-primary btn-sm">حفظ سياسة الشركاء</button>
               </div>
             </form>
@@ -710,50 +931,14 @@
           <div class="panel-card glass-panel guide-prose">
             <div class="card-head">
               <div>
-                <h3>دليل الربط التلقائي للشركاء بمفتاح API</h3>
-                <p class="field-hint">لا تحتاج لأخذ أي روابط من الشريك ولا لإضافة كتبه يدوياً — فقط سلّمه المفتاح والكود الجاهز وسيربط نفسه تلقائياً.</p>
+                <h3>كود الربط البرمجي القياسي لدور النشر (Push API)</h3>
+                <p class="field-hint">مرجع موحّد للمطورين وأنظمة الذكاء الاصطناعي لربط دور النشر الكبرى مع منصة ص.</p>
               </div>
+              <button type="button" id="btn-copy-tech-spec" class="btn btn-soft btn-xs">
+                <span class="ms-icon">content_copy</span><span>نسخ الكود القياسي</span>
+              </button>
             </div>
-
-            <div class="guide-step glass-inset">
-              <h4>1. آلية الربط الأوتوماتيكي (دورك في 30 ثانية فقط)</h4>
-              <ol>
-                <li>من تبويب <strong>«الشركاء ومكتبات ص»</strong> اضغط <strong>«إضافة شريك جديد»</strong>، أدخل اسمه وشعاره وحد الأجهزة وتاريخ التجديد ثم احفظ.</li>
-                <li>سيظهر الشريك مباشرة بشارة <strong>«بانتظار الربط»</strong> مع <strong>مفتاح API خاص به</strong>.</li>
-                <li>اضغط زر <strong>«نسخ حزمة الربط»</strong> في بطاقته وأرسلها له (تحتوي على معرّف الشريك + المفتاح السري + كود الربط الجاهز + رابط سياسة الشركاء).</li>
-                <li>بمجرد أن يضع الشريك الكود في موقعه وينشر أول رواية، تتغيّر حالته لديك تلقائياً إلى <strong>«تم الربط»</strong> وتظهر كتبه ومشتركوه في تطبيق «ص» لحظياً دون أي تدخل منك.</li>
-              </ol>
-            </div>
-
-            <div class="guide-step glass-inset">
-              <h4>2. مكتباتك الخاصة التابعة لـ «ص» والمناهج الدراسية</h4>
-              <p>أي مكتبة تُنشئها بخيار <strong>«مكتبة تابعة لـ ص»</strong> أو أي <strong>منهج دراسي</strong> يُربط تلقائياً بجسرك السحابي (Cloudflare R2). من قسم <strong>«كتالوج الكتب»</strong> ترفع ملف <code>PDF</code> أو <code>EPUB</code> مباشرة من جهازك ليُخزّن محمياً دون أي رابط عام مكشوف.</p>
-            </div>
-
-            <div class="guide-step glass-inset">
-              <h4>3. سياسة «فك الارتباط العادل»</h4>
-              <p>إذا انتهى اتفاقك مع أي شريك، غيّر حالته من إعداداته إلى <strong>«فك ارتباط تدريجي عادل»</strong>؛ فيُخفي التطبيق زر الاشتراك الجديد مع رسالة محايدة ومحترمة، ويُبقي القراءة متاحة لمشتركيه الحاليين حتى آخر يوم في اشتراكهم.</p>
-            </div>
-
-            <div class="guide-step glass-inset">
-              <div class="card-head" style="margin-bottom:8px;">
-                <h4>4. رسالة الدعوة العامة للشركاء (جاهزة للإرسال)</h4>
-                <button type="button" id="btn-copy-invite-text" class="btn btn-primary btn-xs">
-                  <span class="ms-icon">content_copy</span><span>نسخ الرسالة</span>
-                </button>
-              </div>
-              <pre id="guide-invite-template" class="code-box"></pre>
-            </div>
-
-            <div class="guide-step glass-inset">
-              <div class="card-head" style="margin-bottom:8px;">
-                <h4>5. كود الربط التلقائي القياسي لمبرمج الشريك (Push API عبر المفتاح فقط)</h4>
-                <button type="button" id="btn-copy-tech-spec" class="btn btn-soft btn-xs">
-                  <span class="ms-icon">content_copy</span><span>نسخ الكود القياسي</span>
-                </button>
-              </div>
-              <pre id="guide-tech-template" class="code-box" dir="ltr"></pre>
-            </div>
+            <pre id="guide-tech-template" class="code-box" dir="ltr"></pre>
           </div>
         </section>
 
@@ -762,14 +947,14 @@
   </div>
 
   <!-- ================================================================== -->
-  <!-- 3. النوافذ التفاعلية (شريك + كتاب + مؤلف + تذكرة دعم + تأكيد)      -->
+  <!-- 3. النوافذ المنبثقة التفاعلية                                       -->
   <!-- ================================================================== -->
   <div id="modal-backdrop" class="modal-backdrop hidden" aria-hidden="true">
 
-    <!-- نافذة إضافة / تعديل شريك أو مكتبة تابعة لـ ص أو منهج دراسي -->
+    <!-- نافذة شريك / دار مستضافة / مكتبة ص / منهج دراسي -->
     <div id="modal-partner" class="modal-dialog modal-lg hidden" role="dialog" aria-modal="true">
       <div class="modal-header">
-        <h3 id="modal-partner-title">إضافة شريك / مكتبة</h3>
+        <h3 id="modal-partner-title">إضافة كيان / شريك</h3>
         <button type="button" class="icon-btn modal-close" aria-label="إغلاق"><span class="ms-icon">close</span></button>
       </div>
       <form id="form-partner" class="modal-body">
@@ -777,48 +962,105 @@
 
         <div class="form-grid-2">
           <div class="field">
-            <label for="p-name">اسم المكتبة / دار النشر / المنهج</label>
+            <label for="p-name">الاسم الرسمي</label>
             <input type="text" id="p-name" class="input" required placeholder="مثال: دار صفقات كتابية">
           </div>
           <div class="field">
-            <label for="p-type">التصنيف</label>
+            <label for="p-type">تصنيف الكيان</label>
             <select id="p-type" class="input">
               <option value="publisher">دار نشر</option>
               <option value="library">مكتبة رقمية</option>
+              <option value="institution">مؤسسة ثقافية / تعليمية</option>
               <option value="curriculum">منهج دراسي (معزول)</option>
             </select>
           </div>
         </div>
 
-        <label class="setting-row glass-inset" style="padding:10px 14px;">
-          <div>
-            <strong>مكتبة تابعة لـ «ص» (تظهر بوسام: كتب ص · الاسم)</strong>
-            <span>تُربط تلقائياً بجسر ص السحابي للرفع المباشر ولا تحتاج مفتاح API خارجي</span>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="p-mode">نموذج الاستضافة والربط</label>
+            <select id="p-mode" class="input">
+              <option value="managed_hosted">دار مستضافة ومُدارة على سحابة ص (بدون مطورين)</option>
+              <option value="saad_owned">تابعة لـ «ص» (إصدارات المنصة)</option>
+              <option value="external_api">شريك بربط API خارجي</option>
+            </select>
           </div>
-          <input type="checkbox" id="p-is-saad" class="switch-input">
-        </label>
+          <div class="field">
+            <label for="p-badge">لون شارة التوثيق</label>
+            <select id="p-badge" class="input">
+              <option value="gold">شارة ذهبية ملكية (دور النشر والمؤسسات)</option>
+              <option value="emerald">شارة زمردية (المكتبات الرقمية)</option>
+              <option value="blue">شارة زرقاء</option>
+              <option value="none">بدون شارة</option>
+            </select>
+          </div>
+        </div>
 
+        <div class="field">
+          <label for="p-owner-email">بريد الحساب المرتبط بالجهة (للتغريد باسم الدار وقراءة كتبها فقط)</label>
+          <input type="email" id="p-owner-email" class="input" dir="ltr" placeholder="publisher@gmail.com">
+        </div>
+
+        <!-- إعدادات الفوترة والمحاسبة للدار المستضافة -->
+        <div id="p-hosted-billing-box" class="glass-inset" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px;">
+          <strong style="font-size:0.86rem;color:var(--brand);">إعدادات الفوترة والمحاسبة الآلية (للدار المستضافة)</strong>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="p-play-tier">شريحة الاشتراك على Google Play</label>
+              <select id="p-play-tier" class="input"></select>
+            </div>
+            <div class="field">
+              <label for="p-sub-price">سعر الاشتراك المعتمد ($)</label>
+              <input type="number" id="p-sub-price" class="input" dir="ltr" step="0.01" min="0" value="2.99">
+            </div>
+          </div>
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="p-google-fee">عمولة Google (%)</label>
+              <input type="number" id="p-google-fee" class="input" dir="ltr" step="0.5" min="0" max="50" value="15">
+            </div>
+            <div class="field">
+              <label for="p-saad-fee">عمولة منصة ص (%)</label>
+              <input type="number" id="p-saad-fee" class="input" dir="ltr" step="0.5" min="0" max="50" value="10">
+            </div>
+            <div class="field">
+              <label for="p-fixed-fee">رسوم استضافة شهرية ($)</label>
+              <input type="number" id="p-fixed-fee" class="input" dir="ltr" step="0.5" min="0" value="0">
+            </div>
+          </div>
+          <div class="form-grid-2" style="align-items:center;">
+            <div class="field">
+              <label for="p-min-payout">الحد الأدنى للتحويل ($)</label>
+              <input type="number" id="p-min-payout" class="input" dir="ltr" min="0" value="50">
+            </div>
+            <label class="setting-row" style="border:none;padding:0;">
+              <div><strong>استضافة مجانية (إعفاء من الرسوم الثابتة)</strong></div>
+              <input type="checkbox" id="p-free-hosting" class="switch-input">
+            </label>
+          </div>
+        </div>
+
+        <!-- حقول المنهج الدراسي -->
         <div id="p-curriculum-fields" class="form-stack hidden">
           <div class="form-grid-2">
             <div class="field">
-              <label for="p-country">الدولة (للمنهج الدراسي)</label>
-              <input type="text" id="p-country" class="input" placeholder="مثال: اليمن، السعودية، مصر...">
+              <label for="p-country">الدولة</label>
+              <input type="text" id="p-country" class="input" placeholder="مثال: السعودية، اليمن، مصر...">
             </div>
             <div class="field">
               <label for="p-stage">المرحلة / الصف</label>
-              <input type="text" id="p-stage" class="input" placeholder="مثال: الصف الثالث الثانوي">
+              <input type="text" id="p-stage" class="input" placeholder="مثال: المرحلة الثانوية">
             </div>
           </div>
           <div class="field">
-            <label for="p-terms">الفصول / الأترام الدراسية داخل صفحة المنهج (مفصولة بفاصلة)</label>
-            <input type="text" id="p-terms" class="input" placeholder="الفصل الدراسي الأول، الفصل الدراسي الثاني، الملازم والمراجعات">
-            <p class="field-hint">تظهر كأزرار تنقل مرنة داخل صفحة المنهج الواحدة لفرز الكتب حسب الترم أو الفصل.</p>
+            <label for="p-terms">الفصول الدراسية (مفصولة بفاصلة)</label>
+            <input type="text" id="p-terms" class="input" placeholder="الفصل الدراسي الأول، الفصل الدراسي الثاني">
           </div>
         </div>
 
         <div class="field">
           <label for="p-bio">نبذة مختصرة</label>
-          <textarea id="p-bio" class="input textarea" rows="2" placeholder="وصف لطيف يظهر في صفحة المكتبة..."></textarea>
+          <textarea id="p-bio" class="input textarea" rows="2"></textarea>
         </div>
 
         <div class="form-grid-2">
@@ -830,54 +1072,101 @@
             </div>
           </div>
           <div class="field">
-            <label for="p-website">رابط الموقع الرسمي (اختياري)</label>
-            <input type="url" id="p-website" class="input" dir="ltr" placeholder="https://example.com">
+            <label for="p-website">الموقع الرسمي أو صفحة فيسبوك (اختياري)</label>
+            <input type="url" id="p-website" class="input" dir="ltr" placeholder="https://...">
           </div>
         </div>
 
         <div class="form-grid-3">
           <div class="field">
-            <label for="p-max-devices">حد الأجهزة لكل مشترك</label>
+            <label for="p-max-devices">حد الأجهزة للمشترك</label>
             <input type="number" id="p-max-devices" class="input" min="1" max="50" value="5">
           </div>
           <div class="field">
-            <label for="p-hosting-exp">تاريخ تجديد استضافة الشريك</label>
+            <label for="p-hosting-exp">تاريخ تجديد الاستضافة</label>
             <input type="date" id="p-hosting-exp" class="input" dir="ltr">
           </div>
           <div class="field">
             <label for="p-status">حالة الارتباط</label>
             <select id="p-status" class="input">
-              <option value="active">نشط (طبيعي)</option>
+              <option value="active">نشط</option>
               <option value="disconnecting">فك ارتباط تدريجي عادل</option>
               <option value="interrupted_tech">توقف تقني مؤقت</option>
-              <option value="interrupted_legal">انقطاع تنظيمي / قانوني</option>
+              <option value="interrupted_legal">انقطاع تنظيمي</option>
               <option value="suspended">مخفي تماماً</option>
             </select>
           </div>
         </div>
 
         <div class="field">
-          <label for="p-status-msg">رسالة التوضيح للمستخدمين (اختياري — تُستخدم عند فك الارتباط أو الانقطاع)</label>
-          <input type="text" id="p-status-msg" class="input" placeholder="تُترك فارغة لاستخدام الصيغة المحترمة التلقائية">
+          <label for="p-status-msg">رسالة التوضيح للمستخدمين (اختياري)</label>
+          <input type="text" id="p-status-msg" class="input">
         </div>
 
-        <div id="p-api-section" class="field">
-          <label for="p-api-key">مفتاح الربط التلقائي للشريك (API Key)</label>
+        <div id="p-api-section" class="field hidden">
+          <label for="p-api-key">مفتاح الربط البرمجي (API Key)</label>
           <div class="input-with-btn">
             <input type="text" id="p-api-key" class="input" dir="ltr" readonly>
             <button type="button" id="btn-regen-api-key" class="btn btn-ghost btn-sm">توليد جديد</button>
           </div>
-          <p class="field-hint">سلّم هذا المفتاح مع «حزمة الربط» للشريك؛ سيتحول مؤشره تلقائياً إلى «تم الربط» فور اتصاله.</p>
         </div>
 
         <div class="modal-footer">
           <button type="button" class="btn btn-ghost modal-close">إلغاء</button>
-          <button type="submit" class="btn btn-primary">حفظ بيانات الشريك</button>
+          <button type="submit" class="btn btn-primary">حفظ الكيان</button>
         </div>
       </form>
     </div>
 
-    <!-- نافذة إضافة / تعديل كتاب (مع الرفع المباشر + الفصل الدراسي + المعاينة المجانية) -->
+    <!-- نافذة كشف الحساب المالي للدار المستضافة (لها وعليها) -->
+    <div id="modal-ledger" class="modal-dialog modal-lg hidden" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="ledger-modal-title">كشف حساب الدار (لها وعليها)</h3>
+        <button type="button" class="icon-btn modal-close" aria-label="إغلاق"><span class="ms-icon">close</span></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="ledger-partner-id">
+        <div id="ledger-summary-cards" class="ledger-summary-grid"></div>
+
+        <form id="form-add-ledger-entry" class="glass-inset" style="padding:12px 14px;">
+          <strong style="display:block;font-size:0.84rem;margin-bottom:8px;">تسجيل قيد مالي جديد (مبيعات / رسوم استضافة / حوالة مسددة)</strong>
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="led-type">نوع القيد</label>
+              <select id="led-type" class="input">
+                <option value="sale">مبيعات / اشتراكات مدفوعة (لها)</option>
+                <option value="hosting_fee">رسوم استضافة شهرية (عليها)</option>
+                <option value="payout">حوالة مالية محوّلة للدار (سداد)</option>
+                <option value="adjustment">تسوية يدوية</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="led-gross">المبلغ الإجمالي ($)</label>
+              <input type="number" id="led-gross" class="input" dir="ltr" step="0.01" min="0.01" required>
+            </div>
+            <div class="field">
+              <label for="led-qty">العدد (اختياري)</label>
+              <input type="number" id="led-qty" class="input" dir="ltr" min="1" value="1">
+            </div>
+          </div>
+          <div class="input-with-btn" style="margin-top:8px;">
+            <input type="text" id="led-note" class="input" placeholder="البيان / رقم الحوالة / الشهر...">
+            <button type="submit" class="btn btn-primary btn-sm">إدراج القيد</button>
+          </div>
+        </form>
+
+        <div id="ledger-entries-list" class="stack-list"></div>
+
+        <div class="modal-footer" style="justify-content:space-between;">
+          <button type="button" id="btn-copy-ledger-report" class="btn btn-soft btn-sm">
+            <span class="ms-icon">content_copy</span><span>نسخ كشف الحساب للناشر</span>
+          </button>
+          <button type="button" class="btn btn-ghost modal-close">إغلاق</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- نافذة إضافة / تعديل كتاب -->
     <div id="modal-book" class="modal-dialog modal-lg hidden" role="dialog" aria-modal="true">
       <div class="modal-header">
         <h3 id="modal-book-title">إضافة كتاب</h3>
@@ -899,15 +1188,15 @@
 
         <div class="form-grid-3">
           <div class="field">
-            <label for="b-partner">الشريك / المكتبة / المنهج</label>
+            <label for="b-partner">الدار / المكتبة / المنهج</label>
             <select id="b-partner" class="input" required></select>
           </div>
           <div class="field">
-            <label for="b-category">التصنيف / المادة</label>
-            <input type="text" id="b-category" class="input" placeholder="فانتازيا، رواية، رياضيات...">
+            <label for="b-category">التصنيف</label>
+            <input type="text" id="b-category" class="input" placeholder="فانتازيا، رواية، أدب...">
           </div>
           <div class="field">
-            <label for="b-format">صيغة الملف</label>
+            <label for="b-format">الصيغة</label>
             <select id="b-format" class="input">
               <option value="pdf">PDF</option>
               <option value="epub">EPUB</option>
@@ -915,44 +1204,52 @@
           </div>
         </div>
 
-        <!-- خانة الفصل الدراسي (تظهر تلقائياً عند اختيار منهج دراسي) -->
         <div id="b-term-wrap" class="field hidden">
-          <label for="b-term">الفصل / الترم الدراسي التابع له هذا الكتاب</label>
-          <input type="text" id="b-term" list="b-term-options" class="input" placeholder="مثال: الفصل الدراسي الأول">
+          <label for="b-term">الفصل الدراسي</label>
+          <input type="text" id="b-term" list="b-term-options" class="input" placeholder="الفصل الدراسي الأول">
           <datalist id="b-term-options"></datalist>
         </div>
 
-        <!-- صندوق الرفع المباشر إلى مخزن R2 عبر الجسر السحابي -->
+        <!-- الرفع المحمي إلى R2 -->
         <div class="glass-inset" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
             <div>
-              <strong style="font-size:0.85rem;">رفع ملف الكتاب مباشرة إلى خزنة «ص» المحمية (R2)</strong>
-              <p id="b-upload-status" class="field-hint">اختر ملف PDF أو EPUB ليُرفع محمياً دون رابط عام ويُربط تلقائياً بالكتاب.</p>
+              <strong style="font-size:0.85rem;">رفع ملف الكتاب إلى الخزنة المحمية (R2)</strong>
+              <p id="b-upload-status" class="field-hint">يُحفظ المسار في وثيقة خاصة محمية ولا ينكشف للعامة.</p>
             </div>
             <button type="button" id="btn-upload-book-file" class="btn btn-primary btn-sm">
-              <span class="ms-icon">cloud_upload</span>
-              <span>رفع ملف (PDF / EPUB)</span>
+              <span class="ms-icon">cloud_upload</span><span>رفع PDF / EPUB</span>
             </button>
           </div>
-
           <div class="form-grid-2">
             <div class="field">
-              <label for="b-external-id">معرّف الملف المحمي في الخزنة (يُعبّأ تلقائياً بعد الرفع)</label>
-              <input type="text" id="b-external-id" class="input" dir="ltr" placeholder="saad/book_xxx.pdf">
+              <label for="b-external-id">معرّف الملف المحمي في R2</label>
+              <input type="text" id="b-external-id" class="input" dir="ltr" placeholder="books/partner/file.pdf">
             </div>
             <div class="field">
-              <label for="b-file-url">أو رابط مباشر خارجي (للإصدارات المجانية فقط)</label>
-              <input type="url" id="b-file-url" class="input" dir="ltr" placeholder="اتركه فارغاً عند الرفع للخزنة المحمية">
+              <label for="b-file-url">أو رابط خارجي مباشر (للإصدارات المجانية فقط)</label>
+              <input type="url" id="b-file-url" class="input" dir="ltr" placeholder="يُترك فارغاً عند الرفع لـ R2">
             </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="b-cover-url">غلاف الكتاب</label>
+            <div class="input-with-btn">
+              <input type="text" id="b-cover-url" class="input" dir="ltr" placeholder="https://...">
+              <button type="button" id="btn-upload-book-cover" class="btn btn-soft btn-sm">رفع</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="b-paperback-url">رابط طلب النسخة الورقية (اختياري)</label>
+            <input type="url" id="b-paperback-url" class="input" dir="ltr" placeholder="https://store.example.com/...">
           </div>
         </div>
 
         <div class="field">
-          <label for="b-cover-url">غلاف الكتاب (رابط أو رفع مباشر)</label>
-          <div class="input-with-btn">
-            <input type="text" id="b-cover-url" class="input" dir="ltr" placeholder="https://...">
-            <button type="button" id="btn-upload-book-cover" class="btn btn-soft btn-sm">رفع وضغط</button>
-          </div>
+          <label for="b-audio-sample-url">رابط عينة صوتية تعريفية قصيرة (اختياري)</label>
+          <input type="url" id="b-audio-sample-url" class="input" dir="ltr" placeholder="https://.../sample.mp3">
         </div>
 
         <div class="field">
@@ -975,18 +1272,29 @@
           </label>
         </div>
 
-        <!-- إعدادات المعاينة المجانية للكتاب المدفوع -->
+        <!-- البيع الفردي عبر Google Play والمعاينة -->
         <div class="form-grid-2 glass-inset" style="padding:10px 12px;align-items:center;">
           <label class="setting-row" style="border:none;padding:0;">
             <div>
-              <strong>تفعيل المعاينة المجانية</strong>
-              <span>يتيح لغير المشتركين تصفح نسبة محددة قبل الاشتراك</span>
+              <strong>إتاحة الشراء الفردي عبر Google Play</strong>
+              <span>للكتب التابعة لـ ص أو الدور المستضافة</span>
             </div>
+            <input type="checkbox" id="b-single-buy" class="switch-input">
+          </label>
+          <div class="field">
+            <label for="b-play-product-id">معرّف المنتج في Google Play (SKU)</label>
+            <input type="text" id="b-play-product-id" class="input" dir="ltr" placeholder="saad_book_tier_1">
+          </div>
+        </div>
+
+        <div class="form-grid-2 glass-inset" style="padding:10px 12px;align-items:center;">
+          <label class="setting-row" style="border:none;padding:0;">
+            <div><strong>تفعيل المعاينة المجانية</strong></div>
             <input type="checkbox" id="b-preview-enabled" class="switch-input" checked>
           </label>
           <div class="field">
-            <label for="b-preview-pct">نسبة مخصصة لهذا الكتاب (%) — اختياري</label>
-            <input type="number" id="b-preview-pct" class="input" min="0" max="35" placeholder="اتركه فارغاً للنسبة الافتراضية">
+            <label for="b-preview-pct">نسبة المعاينة (%) — اختياري</label>
+            <input type="number" id="b-preview-pct" class="input" min="0" max="35" placeholder="الافتراضي">
           </div>
         </div>
 
@@ -997,96 +1305,218 @@
       </form>
     </div>
 
-    <!-- نافذة إضافة / تعديل صفحة مؤلف -->
+    <!-- نافذة إضافة / ربط مؤلف -->
     <div id="modal-author" class="modal-dialog hidden" role="dialog" aria-modal="true">
       <div class="modal-header">
-        <h3 id="modal-author-title">إضافة / تعديل مؤلف</h3>
+        <h3 id="modal-author-title">إدارة صفحة مؤلف</h3>
         <button type="button" class="icon-btn modal-close" aria-label="إغلاق"><span class="ms-icon">close</span></button>
       </div>
       <form id="form-author" class="modal-body">
         <input type="hidden" id="a-id">
-
         <div class="field">
-          <label for="a-name">اسم المؤلف (مطابق لاسمه على الكتب)</label>
-          <input type="text" id="a-name" class="input" required placeholder="مثال: راوي الشمال">
+          <label for="a-name">اسم المؤلف (مطابق للكتب)</label>
+          <input type="text" id="a-name" class="input" required>
         </div>
-
-        <div class="field">
-          <label for="a-photo">صورة المؤلف (اختياري — اتركه فارغاً لأيقونة الكاتب الافتراضية)</label>
-          <div class="input-with-btn">
-            <input type="text" id="a-photo" class="input" dir="ltr" placeholder="https://... أو ارفع صورة">
-            <button type="button" id="btn-upload-author-photo" class="btn btn-soft btn-sm">رفع</button>
-            <button type="button" id="btn-clear-author-photo" class="btn btn-ghost btn-sm" title="العودة للأيقونة الافتراضية">مسح</button>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="a-linked-email">بريد المؤلف المرتبط (للتوثيق والتغريد)</label>
+            <input type="email" id="a-linked-email" class="input" dir="ltr" placeholder="author@gmail.com">
+          </div>
+          <div class="field">
+            <label for="a-badge">لون الشارة</label>
+            <select id="a-badge" class="input">
+              <option value="blue">شارة زرقاء (مؤلف موثّق)</option>
+              <option value="gold">شارة ذهبية ملكية</option>
+              <option value="purple">شارة بنفسجية (ناقد / نخبة)</option>
+              <option value="none">بدون شارة</option>
+            </select>
           </div>
         </div>
-
         <div class="field">
-          <label for="a-bio">نبذة عن المؤلف</label>
-          <textarea id="a-bio" class="input textarea" rows="3" placeholder="نبذة أدبية موجزة تظهر في صفحة المؤلف..."></textarea>
+          <label for="a-photo">صورة المؤلف (اختياري)</label>
+          <div class="input-with-btn">
+            <input type="text" id="a-photo" class="input" dir="ltr">
+            <button type="button" id="btn-upload-author-photo" class="btn btn-soft btn-sm">رفع</button>
+            <button type="button" id="btn-clear-author-photo" class="btn btn-ghost btn-sm">مسح</button>
+          </div>
         </div>
-
         <div class="field">
-          <label for="a-social">رابط حساب أو موقع المؤلف (اختياري)</label>
-          <input type="url" id="a-social" class="input" dir="ltr" placeholder="https://...">
+          <label for="a-bio">نبذة أدبية</label>
+          <textarea id="a-bio" class="input textarea" rows="3"></textarea>
         </div>
-
+        <div class="field">
+          <label for="a-social">رابط حساب أو موقع (اختياري)</label>
+          <input type="url" id="a-social" class="input" dir="ltr">
+        </div>
         <label class="setting-row glass-inset" style="padding:8px 12px;border:none;">
           <div>
-            <strong>شارة «مؤلف موثّق»</strong>
-            <span>تظهر بجانب اسم المؤلف في صفحته</span>
+            <strong>تفعيل صلاحية نشر التغريدات لهذا المؤلف</strong>
+            <span>ينعكس تلقائياً على حسابه المرتبط فور الحفظ</span>
           </div>
-          <input type="checkbox" id="a-verified" class="switch-input">
+          <input type="checkbox" id="a-can-post" class="switch-input" checked>
         </label>
-
         <div class="modal-footer">
           <button type="button" class="btn btn-ghost modal-close">إلغاء</button>
-          <button type="submit" class="btn btn-primary">حفظ بيانات المؤلف</button>
+          <button type="submit" class="btn btn-primary">حفظ وربط المؤلف</button>
         </div>
       </form>
     </div>
 
-    <!-- نافذة عرض والرد على تذكرة دعم أو طلب تحديث مؤلف -->
+    <!-- نافذة مراجعة طلب توثيق (دار نشر أو هوية شخصية) -->
+    <div id="modal-verify-review" class="modal-dialog modal-lg hidden" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>مراجعة طلب التوثيق</h3>
+        <button type="button" class="icon-btn modal-close" aria-label="إغلاق"><span class="ms-icon">close</span></button>
+      </div>
+      <form id="form-verify-review" class="modal-body">
+        <input type="hidden" id="vr-id">
+        <div id="vr-details-box" class="glass-inset" style="padding:14px;font-size:0.84rem;line-height:1.7;"></div>
+        <div id="vr-docs-box" class="vr-docs-grid hidden"></div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="vr-badge-pick">الشارة الممنوحة عند القبول</label>
+            <select id="vr-badge-pick" class="input">
+              <option value="blue">شارة زرقاء (مؤلف موثّق)</option>
+              <option value="gold">شارة ذهبية ملكية (دار نشر / مؤسسة)</option>
+              <option value="emerald">شارة زمردية (مكتبة رقمية)</option>
+              <option value="purple">شارة بنفسجية (ناقد / نخبة)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="vr-author-name">الاسم المعتمد لربط الكتب</label>
+            <input type="text" id="vr-author-name" class="input">
+          </div>
+        </div>
+        <div class="field">
+          <label for="vr-note">ملاحظة الإدارة (سبب القبول أو الرفض)</label>
+          <textarea id="vr-note" class="input textarea" rows="2"></textarea>
+        </div>
+        <label class="setting-row glass-inset" style="padding:8px 12px;border:none;">
+          <div>
+            <strong>حذف صور الهوية والسيلفي تلقائياً فور إنهاء المراجعة</strong>
+            <span>حماية لخصوصية المتقدم وعدم الاحتفاظ بوثائق حساسة</span>
+          </div>
+          <input type="checkbox" id="vr-wipe-docs" class="switch-input" checked>
+        </label>
+        <div class="modal-footer" style="justify-content:space-between;">
+          <button type="button" id="btn-vr-reject" class="btn btn-danger btn-sm">رفض الطلب</button>
+          <div class="inline-actions">
+            <button type="button" class="btn btn-ghost modal-close">إغلاق</button>
+            <button type="submit" class="btn btn-primary btn-sm">اعتماد وتوثيق وربط الكتب</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- نافذة تقييد حساب / مؤسسة (العقوبات المتدرجة) -->
+    <div id="modal-sanction" class="modal-dialog hidden" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>تطبيق إجراء رقابي متدرج</h3>
+        <button type="button" class="icon-btn modal-close" aria-label="إغلاق"><span class="ms-icon">close</span></button>
+      </div>
+      <form id="form-sanction" class="modal-body">
+        <input type="hidden" id="sanc-uid">
+        <p id="sanc-target-info" class="field-hint"></p>
+        <div class="field">
+          <label for="sanc-action">الإجراء الرقابي</label>
+          <select id="sanc-action" class="input">
+            <option value="warn">تنبيه رسمي داخل الحساب</option>
+            <option value="mute_1">تقييد النشر والتعليق لمدة 24 ساعة</option>
+            <option value="mute_7">تقييد النشر والتعليق لمدة 7 أيام</option>
+            <option value="mute_30">تقييد النشر والتعليق لمدة 30 يوماً</option>
+            <option value="revoke_badge">سحب شارة التوثيق وصلاحية التغريد</option>
+            <option value="unrestrict">رفع القيود عن الحساب</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sanc-reason">سبب الإجراء (يظهر للمستخدم في تنبيهه)</label>
+          <textarea id="sanc-reason" class="input textarea" rows="3" required></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost modal-close">إلغاء</button>
+          <button type="submit" class="btn btn-danger">تطبيق الإجراء</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- نافذة تذكرة الدعم -->
     <div id="modal-ticket" class="modal-dialog modal-lg hidden" role="dialog" aria-modal="true">
       <div class="modal-header">
-        <h3>تفاصيل التذكرة / الطلب</h3>
+        <h3>تفاصيل التذكرة</h3>
         <button type="button" class="icon-btn modal-close" aria-label="إغلاق"><span class="ms-icon">close</span></button>
       </div>
       <form id="form-ticket-reply" class="modal-body">
         <input type="hidden" id="tk-id">
-
         <div id="tk-detail-box" class="glass-inset" style="padding:13px 15px;font-size:0.84rem;line-height:1.7;"></div>
-
         <div id="tk-author-apply-bar" class="alert-box alert-ok hidden">
           <span class="ms-icon">history_edu</span>
           <div>
             <strong>طلب تحديث بيانات مؤلف</strong>
-            <p>يمكنك اعتماد الصورة والنبذة المطلوبة وتطبيقها مباشرة على صفحة المؤلف بضغطة زر.</p>
+            <p>يمكنك تطبيق البيانات المقترحة على صفحة المؤلف مباشرة.</p>
           </div>
-          <button type="button" id="btn-tk-apply-author" class="btn btn-primary btn-xs">تطبيق البيانات على صفحة المؤلف</button>
+          <button type="button" id="btn-tk-apply-author" class="btn btn-primary btn-xs">تطبيق البيانات</button>
         </div>
-
-        <div class="form-grid-2">
-          <div class="field">
-            <label for="tk-status">حالة الطلب</label>
-            <select id="tk-status" class="input">
-              <option value="open">مفتوح (قيد المراجعة)</option>
-              <option value="resolved">تمت المعالجة</option>
-              <option value="rejected">مرفوض / مكرر</option>
-            </select>
-          </div>
-        </div>
-
         <div class="field">
-          <label for="tk-reply">رد الإدارة (يظهر للمستخدم داخل التطبيق)</label>
-          <textarea id="tk-reply" class="input textarea" rows="3" placeholder="اكتب ردك بوضوح..."></textarea>
+          <label for="tk-status">حالة الطلب</label>
+          <select id="tk-status" class="input">
+            <option value="open">مفتوحة</option>
+            <option value="resolved">تمت المعالجة</option>
+            <option value="rejected">مرفوضة</option>
+          </select>
         </div>
-
+        <div class="field">
+          <label for="tk-reply">رد الإدارة</label>
+          <textarea id="tk-reply" class="input textarea" rows="3"></textarea>
+        </div>
         <div class="modal-footer" style="justify-content:space-between;">
           <button type="button" id="btn-del-ticket" class="btn btn-danger btn-xs">حذف التذكرة</button>
           <div class="inline-actions">
             <button type="button" class="btn btn-ghost modal-close">إغلاق</button>
-            <button type="submit" class="btn btn-primary">حفظ الرد والتحديث</button>
+            <button type="submit" class="btn btn-primary">حفظ الرد</button>
           </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- نافذة إضافة تطبيق إلى قسم «تطبيقات منصة ص» -->
+    <div id="modal-app-item" class="modal-dialog hidden" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modal-app-item-title">إضافة تطبيق مستقل</h3>
+        <button type="button" class="icon-btn modal-close" aria-label="إغلاق"><span class="ms-icon">close</span></button>
+      </div>
+      <form id="form-app-item" class="modal-body">
+        <input type="hidden" id="sa-id">
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="sa-name">اسم التطبيق</label>
+            <input type="text" id="sa-name" class="input" required placeholder="مثال: صاد بودكاست">
+          </div>
+          <div class="field">
+            <label for="sa-status">الحالة</label>
+            <select id="sa-status" class="input">
+              <option value="active">متاح للتحميل</option>
+              <option value="coming_soon">قريباً</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="sa-desc">وصف موجز</label>
+          <input type="text" id="sa-desc" class="input" required placeholder="تطبيق مستقل لعالم البودكاست والاستماع بدون إنترنت">
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="sa-icon">اسم أيقونة Material (أو رابط صورة)</label>
+            <input type="text" id="sa-icon" class="input" dir="ltr" value="podcasts" placeholder="podcasts / play_circle / auto_stories">
+          </div>
+          <div class="field">
+            <label for="sa-url">رابط التحميل / المتجر</label>
+            <input type="url" id="sa-url" class="input" dir="ltr" placeholder="https://...">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost modal-close">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ التطبيق</button>
         </div>
       </form>
     </div>
@@ -1106,7 +1536,5 @@
   </div>
 
   <script type="module" src="./admin.js"></script>
-    <script type="module" src="./v3-upgrade.js"></script>
-  <script type="module" src="./saad-v4-control.js"></script>
 </body>
 </html>
